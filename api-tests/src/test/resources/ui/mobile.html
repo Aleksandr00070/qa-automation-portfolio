@@ -100,12 +100,7 @@
       margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
       background: var(--critical-bg); color: var(--critical); font-size: 12.5px;
     }
-    .demo-hint {
-      margin-top: 15px; padding: 10px 12px; border-radius: 12px;
-      background: #f8fafc; border: 1px dashed #cbd5e1; color: #64748b;
-      font-size: 11px; line-height: 1.55; display: flex; flex-direction: column; gap: 2px;
-    }
-    .demo-hint strong { color: #334155; font-size: 11.5px; }
+
     .app-content {
       flex: 1;
       overflow-y: auto;
@@ -113,6 +108,40 @@
       scroll-behavior: smooth;
       scrollbar-width: thin;
       scrollbar-color: #cbd5e1 transparent;
+    }
+    .app-content.chat-active {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-content.chat-active #patient-view {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-content.chat-active #view-patient-chat {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-content.chat-active #chat-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 12px;
+    }
+    .app-content.chat-active .chat-messages {
+      flex: 1;
+      max-height: none;
+      min-height: 0;
     }
     .app-view { animation: viewIn .18s ease; }
     @keyframes viewIn {
@@ -387,12 +416,6 @@
       <button id="login-submit" type="submit" class="primary">Войти</button>
     </form>
     <p id="login-error" role="alert" hidden></p>
-    <div class="demo-hint">
-      <strong>Демо-доступ</strong>
-      <span>Пациент: qa.patient@example.com</span>
-      <span>Врач: qa.doctor@example.com</span>
-      <span>Пароль: DemoPass123!</span>
-    </div>
   </div>
 </section>
 
@@ -1282,6 +1305,7 @@
     document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.view === viewId);
     });
+    byId('app-content').classList.toggle('chat-active', viewId === 'view-patient-chat');
     byId('app-content').scrollTop = 0;
   }
 

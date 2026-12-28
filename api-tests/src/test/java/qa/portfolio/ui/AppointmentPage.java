@@ -24,7 +24,6 @@ public class AppointmentPage {
 
     public AppointmentPage open(String baseUrl) {
         driver.get(baseUrl);
-        driver.findElement(By.id("nav-appointment")).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("book")));
         return this;
     }

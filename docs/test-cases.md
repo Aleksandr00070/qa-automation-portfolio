@@ -43,7 +43,8 @@ P1 — критично для основного сценария, P2 — ва�
 | UI-06 | Отправить сообщение в чат | P1 | сообщение появляется в чате, статус «Отправлено» | `AsthmaDashboardUiTest.sendChatMessage_appendsMessageAndShowsStatus` |
 | UI-07 | Сформировать ИИ-план при критичном измерении | P1 | план предварительный, «Неконтролируемая», есть рекомендации и дисклеймер | `AsthmaDashboardUiTest.buildAiPlan_forCriticalMeasurement_showsPreliminaryPlan` |
 | UI-08 | Открыть кабинет врача без критичных событий | P1 | сводка пациента: 4 измерения, средний SpO2 95.8%, тренд «Ухудшение», алертов 0 | `AsthmaDashboardUiTest.doctorAnalytics_showsAttachedPatientSummary` |
-| UI-09 | Нижняя панель навигации: переключение вкладок пациента и врача | P1 | активная вкладка и соответствующий раздел меняются; у врача — «Пациенты»/«Уведомления» | `AsthmaDashboardUiTest.bottomNavigation_switchesPatientAndDoctorSections` |
+| UI-09 | Нижняя панель навигации в мобильной версии `/mobile`: вкладки пациента и врача | P1 | активная вкладка и соответствующий раздел меняются; у врача — «Пациенты»/«Уведомления» | `MobileAppUiTest.bottomNavigation_switchesPatientAndDoctorSections` |
+| UI-10 | Критичное измерение в мобильной версии → бейдж и алерт врачу | P1 | статус «Критично», бейдж «1», алерт в «Уведомлениях», подтверждение обработки | `MobileAppUiTest.criticalMeasurement_showsBadgeAndAlert` |
 
 ## База данных
 

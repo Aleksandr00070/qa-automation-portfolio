@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Мобильный доктор — астма</title>
   <style>
     :root {
       font-family: "Segoe UI", Arial, sans-serif;
       color: #1f2937;
-      background: #eef4fb;
+      background: #f3f6fb;
       --primary: #1d4ed8;
       --primary-dark: #1e40af;
       --border: #e4e9f2;
@@ -21,494 +21,364 @@
       --critical-bg: #fee2e2;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; }
-    body {
-      margin: 0;
-      background:
-        radial-gradient(circle at 20% 10%, #dbeafe 0, transparent 35%),
-        radial-gradient(circle at 85% 90%, #ccfbf1 0, transparent 30%),
-        linear-gradient(135deg, #e8f0fb, #f8fafc 55%, #e6f4f1);
-    }
-    .phone-stage {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-    }
-    .app-shell {
-      width: min(390px, 100%);
-      height: min(820px, calc(100vh - 24px));
-      background: #f3f6fb;
-      border: 6px solid #0f172a;
-      border-radius: 38px;
-      box-shadow: 0 30px 80px rgba(15, 23, 42, .28);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .app-header {
-      flex-shrink: 0;
+    body { margin: 0; padding: 24px 16px 40px; background: #f3f6fb; }
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 14px 14px 12px;
-      background: rgba(255, 255, 255, .94);
-      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .logo {
-      width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px;
+      width: 46px; height: 46px; border-radius: 14px;
       background: linear-gradient(135deg, #2563eb, #0d9488);
-      color: #fff; font-weight: 700; font-size: 21px;
+      color: #fff; font-weight: 700; font-size: 26px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 14px rgba(37, 99, 235, .28);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, .25);
     }
-    h1 { margin: 0; font-size: 15px; line-height: 1.2; }
-    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 9.5px; line-height: 1.25; }
+    h1 { margin: 0; font-size: 24px; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
     .role-switch {
-      flex-shrink: 0;
-      display: flex; gap: 3px; padding: 3px;
-      background: #e5edf9; border-radius: 10px;
+      display: flex; gap: 6px; padding: 4px;
+      background: #e5edf9; border-radius: 12px;
     }
     .tab {
-      border: 0; background: transparent; padding: 6px 9px;
-      border-radius: 8px; font-weight: 600; color: #475569;
-      cursor: pointer; font-size: 11px;
+      border: 0; background: transparent; padding: 9px 16px;
+      border-radius: 9px; font-weight: 600; color: #334155;
+      cursor: pointer; font-size: 14px;
     }
-    .tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(15, 23, 42, .1); }
-    .app-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 12px 18px;
-      scroll-behavior: smooth;
-      scrollbar-width: thin;
-      scrollbar-color: #cbd5e1 transparent;
+    .tab.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(15, 23, 42, .08); }
+    main { max-width: 1120px; margin: 0 auto; }
+    #doctor-view[hidden], #patient-view[hidden], [hidden] { display: none !important; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+      gap: 18px;
+      margin-bottom: 18px;
+      align-items: start;
     }
-    .app-view { animation: viewIn .18s ease; }
-    @keyframes viewIn {
-      from { opacity: .35; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    [hidden] { display: none !important; }
+    .stack { display: grid; gap: 18px; }
     .card {
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 8px 24px rgba(34, 54, 96, .06);
-      margin-bottom: 12px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(34, 54, 96, .06);
       min-width: 0;
     }
-    .card:last-child { margin-bottom: 0; }
-    h2 { margin: 0 0 8px; font-size: 17px; line-height: 1.25; }
-    h3 { margin: 14px 0 5px; font-size: 13px; color: #334155; }
-    .hint { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    h2 { margin: 0 0 10px; font-size: 19px; }
+    h3 { margin: 16px 0 6px; font-size: 14px; color: #334155; }
+    .hint { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.45; }
     .badge {
-      display: inline-block; margin-left: 5px; padding: 2px 7px;
-      border-radius: 999px; font-size: 10px; font-weight: 700;
+      display: inline-block; margin-left: 6px; padding: 3px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 700;
       background: #ede9fe; color: #5b21b6; vertical-align: middle;
     }
-    form { display: grid; gap: 10px; }
-    .form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    label { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 600; color: #475569; }
+    form { display: grid; gap: 12px; }
+    .form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #475569; }
     input, select {
-      padding: 9px 10px;
+      padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 14px;
       background: #fff;
       color: #1f2937;
       width: 100%;
-      min-width: 0;
     }
     button.primary {
       justify-self: start;
-      padding: 9px 15px;
+      padding: 10px 18px;
       border: 0;
       border-radius: 10px;
       background: var(--primary);
       color: #fff;
       font-weight: 600;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
     }
     button.primary:hover { background: var(--primary-dark); }
     #measurement-message, #chat-status, #message {
-      margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; font-size: 13px;
+      margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 14px;
     }
     .error { background: var(--critical-bg); color: var(--critical); }
     .success { background: var(--normal-bg); color: var(--normal); }
     .status-banner {
-      margin: 12px 0; padding: 10px 12px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; background: #eef2ff; color: #3730a3;
+      margin: 14px 0; padding: 11px 14px; border-radius: 12px;
+      font-size: 14px; font-weight: 600; background: #eef2ff; color: #3730a3;
     }
     .status-banner.risk-normal { background: var(--normal-bg); color: var(--normal); }
     .status-banner.risk-warning { background: var(--warning-bg); color: var(--warning); }
     .status-banner.risk-critical { background: var(--critical-bg); color: var(--critical); }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
-    th { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
     .pill {
       display: inline-block; padding: 3px 8px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 700;
+      font-size: 11px; font-weight: 700;
     }
     .pill.normal { background: var(--normal-bg); color: var(--normal); }
     .pill.warning { background: var(--warning-bg); color: var(--warning); }
     .pill.critical { background: var(--critical-bg); color: var(--critical); }
     .metrics-grid {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px; margin-bottom: 10px;
+      gap: 10px; margin-bottom: 12px;
     }
     .metric {
       background: #f8fafc; border: 1px solid #eef2f7; border-radius: 12px;
-      padding: 9px 10px; display: flex; flex-direction: column; gap: 3px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
     }
-    .metric span { color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: .04em; }
-    .metric strong { font-size: 15px; }
-    .zone-line, .risk-line { margin: 5px 0; font-size: 12px; color: #334155; }
-    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
-    .chart-label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+    .metric span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    .metric strong { font-size: 17px; }
+    .zone-line, .risk-line { margin: 6px 0; font-size: 13px; color: #334155; }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .chart-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .charts svg {
-      width: 100%; height: 70px; background: #f8fafc;
+      width: 100%; height: 76px; background: #f8fafc;
       border: 1px solid #eef2f7; border-radius: 10px;
     }
     .charts polyline { fill: none; stroke: #2563eb; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
     .charts circle { fill: #2563eb; }
     .chat-messages {
       display: flex; flex-direction: column; gap: 8px;
-      max-height: 310px; overflow-y: auto; margin-bottom: 12px;
-      padding: 3px 1px;
+      max-height: 190px; overflow-y: auto; margin-bottom: 12px;
+      padding: 4px 2px;
     }
     .chat-message { display: flex; }
     .chat-message.from-patient { justify-content: flex-end; }
     .chat-bubble {
-      max-width: 88%; padding: 9px 11px; border-radius: 13px;
-      background: #eef2ff; font-size: 12.5px; line-height: 1.4;
+      max-width: 85%; padding: 9px 11px; border-radius: 12px;
+      background: #eef2ff; font-size: 13px; line-height: 1.4;
     }
     .chat-message.from-patient .chat-bubble { background: #dcfce7; }
-    .chat-author { display: block; font-size: 10px; font-weight: 700; color: #475569; margin-bottom: 2px; }
-    .chat-time { display: block; margin-top: 4px; font-size: 9.5px; color: var(--muted); }
+    .chat-author { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 2px; }
+    .chat-time { display: block; margin-top: 4px; font-size: 10px; color: var(--muted); }
     .chat-form { grid-template-columns: 1fr auto; align-items: end; }
     #plan-result, #doctor-plan-output {
-      margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;
     }
     .plan-status {
       display: inline-block; margin: 0 0 8px; padding: 4px 9px;
       border-radius: 999px; background: #ede9fe; color: #5b21b6;
-      font-size: 11px; font-weight: 700; line-height: 1.35;
+      font-size: 12px; font-weight: 700;
     }
-    .plan-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; margin-bottom: 8px; }
-    .plan-summary { font-size: 12.5px; line-height: 1.45; margin: 8px 0; }
-    #plan-result ul, #doctor-plan-output ul { margin: 4px 0 0 18px; padding: 0; font-size: 12px; line-height: 1.5; }
+    .plan-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+    .plan-summary { font-size: 13px; line-height: 1.45; margin: 8px 0; }
+    #plan-result ul, #doctor-plan-output ul { margin: 4px 0 0 18px; padding: 0; font-size: 13px; line-height: 1.5; }
     .disclaimer {
-      margin: 13px 0 0; padding: 10px 11px; border-radius: 10px;
-      background: #fff7ed; color: #9a3412; font-size: 11.5px; line-height: 1.45;
+      margin: 14px 0 0; padding: 10px 12px; border-radius: 10px;
+      background: #fff7ed; color: #9a3412; font-size: 12px; line-height: 1.45;
     }
-    .doctor-summary { margin: 8px 0 12px; font-size: 13px; line-height: 1.6; }
-    .alerts-list { display: grid; gap: 9px; }
+    .doctor-summary { margin: 10px 0 14px; font-size: 14px; line-height: 1.6; }
+    .alerts-list { display: grid; gap: 10px; }
     .alert-item {
-      border: 1px solid #fecaca; background: #fff1f2; border-radius: 13px;
-      padding: 11px; font-size: 12.5px; line-height: 1.45;
+      border: 1px solid #fecaca; background: #fff1f2; border-radius: 12px;
+      padding: 12px; font-size: 13px; line-height: 1.45;
     }
     .alert-item.acknowledged { border-color: #e2e8f0; background: #f8fafc; color: #64748b; }
-    .alert-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+    .alert-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
     .alert-ack {
       margin-top: 8px; border: 1px solid #cbd5e1; background: #fff;
-      border-radius: 8px; padding: 6px 10px; font-size: 11.5px; cursor: pointer;
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
     }
-    .empty { color: var(--muted); font-size: 12.5px; margin: 0; }
-    .bottom-nav {
-      flex-shrink: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      padding: 7px 6px calc(9px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -8px 22px rgba(15, 23, 42, .07);
-    }
-    .nav-items { display: flex; gap: 2px; width: 100%; }
-    .nav-item {
-      position: relative;
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 6px 2px 5px;
-      border-radius: 12px;
-      color: #64748b;
-      font-size: 9.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .nav-item svg { width: 21px; height: 21px; display: block; }
-    .nav-item.active { color: var(--primary); background: #eff6ff; }
-    .nav-badge {
-      position: absolute;
-      top: 2px;
-      right: 12px;
-      min-width: 15px;
-      height: 15px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: #dc2626;
-      color: #fff;
-      font-size: 9px;
-      line-height: 15px;
-      text-align: center;
-    }
-    @media (max-width: 520px) {
-      body { background: #f3f6fb; }
-      .phone-stage { padding: 0; align-items: stretch; }
-      .app-shell {
-        width: 100%;
-        height: 100vh;
-        height: 100dvh;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-      }
+    .empty { color: var(--muted); font-size: 13px; margin: 0; }
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-<div class="phone-stage">
-  <div class="app-shell" id="app-shell">
-    <header class="app-header">
-      <div class="brand">
-        <div class="logo">+</div>
-        <div>
-          <h1>Мобильный доктор</h1>
-          <p class="subtitle">Астма · демо-версия, реальный проект под NDA</p>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">+</div>
+    <div>
+      <h1>Мобильный доктор — астма</h1>
+      <p class="subtitle">Демонстрационная версия приложения · реальный проект нельзя выложить по NDA</p>
+    </div>
+  </div>
+  <div class="role-switch" role="tablist" aria-label="Роль">
+    <button id="tab-patient" class="tab active" type="button">Пациент</button>
+    <button id="tab-doctor" class="tab" type="button">Врач</button>
+  </div>
+</header>
+<main>
+  <section id="patient-view">
+    <div class="grid-2">
+      <div class="card" id="metrics-card">
+        <h2>Дневник показателей</h2>
+        <p class="hint">Вносите сатурацию, пульс, ЧДД, ПСВ и симптомы. При критичных значениях приложение автоматически уведомит прикреплённого врача.</p>
+        <form id="measurement-form" novalidate>
+          <label>Дата и время
+            <input id="measured-at" type="text" value="2026-12-29T09:00" placeholder="2026-12-29T09:00">
+          </label>
+          <div class="form-row">
+            <label>SpO2, %
+              <input id="spo2" type="text" placeholder="95">
+            </label>
+            <label>ЧСС, уд/мин
+              <input id="heart-rate" type="text" placeholder="80">
+            </label>
+            <label>ЧДД, /мин
+              <input id="respiratory-rate" type="text" placeholder="16">
+            </label>
+          </div>
+          <div class="form-row">
+            <label>ПСВ, л/мин
+              <input id="peak-flow" type="text" placeholder="420">
+            </label>
+            <label>Симптомы 0–10
+              <input id="symptom-score" type="text" placeholder="2">
+            </label>
+          </div>
+          <label>Заметка
+            <input id="measurement-note" type="text" placeholder="Самочувствие, лекарства">
+          </label>
+          <button id="add-measurement" type="submit" class="primary">Добавить измерение</button>
+        </form>
+        <p id="measurement-message" role="status" hidden></p>
+        <div id="latest-status" class="status-banner">Последнее состояние: —</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата и время</th><th>SpO2</th><th>ЧСС</th><th>ЧДД</th>
+                <th>ПСВ</th><th>Симптомы</th><th>Статус</th>
+              </tr>
+            </thead>
+            <tbody id="measurements-body"></tbody>
+          </table>
         </div>
       </div>
-      <div class="role-switch" role="tablist" aria-label="Роль">
-        <button id="tab-patient" class="tab active" type="button">Пациент</button>
-        <button id="tab-doctor" class="tab" type="button">Врач</button>
+
+      <div class="stack">
+        <div class="card" id="analytics-card">
+          <h2>Аналитика пациента</h2>
+          <div class="metrics-grid">
+            <div class="metric"><span>Измерений</span><strong id="analytics-count">0</strong></div>
+            <div class="metric"><span>Средний SpO2</span><strong id="analytics-avg-spo2">—</strong></div>
+            <div class="metric"><span>Средний ПСВ</span><strong id="analytics-avg-pef">—</strong></div>
+            <div class="metric"><span>Динамика</span><strong id="analytics-trend">—</strong></div>
+          </div>
+          <p class="zone-line">Зона ПСВ: <span id="analytics-pef-zone">—</span></p>
+          <p class="risk-line">Риски: <span id="analytics-risk-summary">—</span></p>
+          <div class="charts">
+            <div>
+              <span class="chart-label">SpO2, %</span>
+              <svg id="spo2-chart" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="График SpO2">
+                <polyline id="spo2-line" points=""></polyline>
+                <g id="spo2-dots"></g>
+              </svg>
+            </div>
+            <div>
+              <span class="chart-label">ПСВ, л/мин</span>
+              <svg id="pef-chart" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="График ПСВ">
+                <polyline id="pef-line" points=""></polyline>
+                <g id="pef-dots"></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="chat-card">
+          <h2>Чат с врачом</h2>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form" novalidate>
+            <input id="chat-input" type="text" placeholder="Написать врачу...">
+            <button id="chat-send" type="submit" class="primary">Отправить</button>
+          </form>
+          <p id="chat-status" role="status" hidden></p>
+        </div>
       </div>
-    </header>
+    </div>
 
-    <main class="app-content" id="app-content">
-      <section id="patient-view">
-        <section id="view-patient-diary" class="app-view">
-          <div class="card" id="metrics-card">
-            <h2>Дневник показателей</h2>
-            <p class="hint">Вносите сатурацию, пульс, ЧДД, ПСВ и симптомы. При критичных значениях приложение автоматически уведомит прикреплённого врача.</p>
-            <form id="measurement-form" novalidate>
-              <label>Дата и время
-                <input id="measured-at" type="text" value="2026-12-29T09:00" placeholder="2026-12-29T09:00">
-              </label>
-              <div class="form-row">
-                <label>SpO2, %
-                  <input id="spo2" type="text" placeholder="95">
-                </label>
-                <label>ЧСС, уд/мин
-                  <input id="heart-rate" type="text" placeholder="80">
-                </label>
-                <label>ЧДД, /мин
-                  <input id="respiratory-rate" type="text" placeholder="16">
-                </label>
-              </div>
-              <div class="form-row">
-                <label>ПСВ, л/мин
-                  <input id="peak-flow" type="text" placeholder="420">
-                </label>
-                <label>Симптомы 0–10
-                  <input id="symptom-score" type="text" placeholder="2">
-                </label>
-              </div>
-              <label>Заметка
-                <input id="measurement-note" type="text" placeholder="Самочувствие, лекарства">
-              </label>
-              <button id="add-measurement" type="submit" class="primary">Добавить измерение</button>
-            </form>
-            <p id="measurement-message" role="status" hidden></p>
-            <div id="latest-status" class="status-banner">Последнее состояние: —</div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Дата и время</th><th>SpO2</th><th>ЧСС</th><th>ЧДД</th>
-                    <th>ПСВ</th><th>Симптомы</th><th>Статус</th>
-                  </tr>
-                </thead>
-                <tbody id="measurements-body"></tbody>
-              </table>
-            </div>
+    <div class="grid-2">
+      <div class="card" id="plan-card">
+        <h2>Предварительный план лечения <span class="badge">ИИ-ассистент</span></h2>
+        <p class="hint">ИИ предлагает предварительный план на основе динамики показателей и демо-правил клинических рекомендаций. Итоговое решение и назначения — за врачом.</p>
+        <button id="build-plan" type="button" class="primary">Рассчитать предварительный план (ИИ)</button>
+        <div id="plan-result" hidden>
+          <p id="plan-status" class="plan-status"></p>
+          <div class="plan-meta">
+            <span>Риск: <strong id="plan-risk"></strong></span>
+            <span>Контроль: <strong id="plan-control"></strong></span>
           </div>
-        </section>
-
-        <section id="view-patient-analytics" class="app-view" hidden>
-          <div class="card" id="analytics-card">
-            <h2>Аналитика пациента</h2>
-            <div class="metrics-grid">
-              <div class="metric"><span>Измерений</span><strong id="analytics-count">0</strong></div>
-              <div class="metric"><span>Средний SpO2</span><strong id="analytics-avg-spo2">—</strong></div>
-              <div class="metric"><span>Средний ПСВ</span><strong id="analytics-avg-pef">—</strong></div>
-              <div class="metric"><span>Динамика</span><strong id="analytics-trend">—</strong></div>
-            </div>
-            <p class="zone-line">Зона ПСВ: <span id="analytics-pef-zone">—</span></p>
-            <p class="risk-line">Риски: <span id="analytics-risk-summary">—</span></p>
-            <div class="charts">
-              <div>
-                <span class="chart-label">SpO2, %</span>
-                <svg id="spo2-chart" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="График SpO2">
-                  <polyline id="spo2-line" points=""></polyline>
-                  <g id="spo2-dots"></g>
-                </svg>
-              </div>
-              <div>
-                <span class="chart-label">ПСВ, л/мин</span>
-                <svg id="pef-chart" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="График ПСВ">
-                  <polyline id="pef-line" points=""></polyline>
-                  <g id="pef-dots"></g>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="view-patient-chat" class="app-view" hidden>
-          <div class="card" id="chat-card">
-            <h2>Чат с врачом</h2>
-            <div id="chat-messages" class="chat-messages"></div>
-            <form id="chat-form" class="chat-form" novalidate>
-              <input id="chat-input" type="text" placeholder="Написать врачу...">
-              <button id="chat-send" type="submit" class="primary">Отправить</button>
-            </form>
-            <p id="chat-status" role="status" hidden></p>
-          </div>
-        </section>
-
-        <section id="view-patient-plan" class="app-view" hidden>
-          <div class="card" id="plan-card">
-            <h2>Предварительный план лечения <span class="badge">ИИ-ассистент</span></h2>
-            <p class="hint">ИИ предлагает предварительный план на основе динамики показателей и демо-правил клинических рекомендаций. Итоговое решение и назначения — за врачом.</p>
-            <button id="build-plan" type="button" class="primary">Рассчитать предварительный план (ИИ)</button>
-            <div id="plan-result" hidden>
-              <p id="plan-status" class="plan-status"></p>
-              <div class="plan-meta">
-                <span>Риск: <strong id="plan-risk"></strong></span>
-                <span>Контроль: <strong id="plan-control"></strong></span>
-              </div>
-              <p id="plan-summary" class="plan-summary"></p>
-              <h3>Рекомендации</h3>
-              <ul id="plan-actions"></ul>
-              <h3>Терапия (обсудить с врачом)</h3>
-              <ul id="plan-medications"></ul>
-              <h3>Мониторинг</h3>
-              <ul id="plan-monitoring"></ul>
-              <h3>Красные флаги</h3>
-              <ul id="plan-red-flags"></ul>
-              <p id="plan-disclaimer" class="disclaimer"></p>
-            </div>
-          </div>
-        </section>
-
-        <section id="view-patient-appointment" class="app-view" hidden>
-          <div class="card" id="appointment-card">
-            <h2>Запись на приём</h2>
-            <p class="hint">Онлайн-запись к врачу (демонстрационный сценарий).</p>
-            <form id="appointment-form" novalidate>
-              <label>Врач
-                <select id="doctor">
-                  <option value="">Выберите врача</option>
-                  <option value="doctor-1">Иванов И.И. — пульмонолог</option>
-                  <option value="doctor-2">Петрова А.С. — пульмонолог</option>
-                </select>
-              </label>
-              <label>Дата и время
-                <input id="slot" type="text" placeholder="2026-12-30T10:00">
-              </label>
-              <label>Пациент
-                <input id="patient" type="text" placeholder="ФИО пациента">
-              </label>
-              <label>Email
-                <input id="email" type="text" placeholder="patient@example.com">
-              </label>
-              <button id="book" type="submit" class="primary">Записаться</button>
-            </form>
-            <p id="message" role="status" hidden></p>
-            <div class="table-wrap" style="margin-top: 12px;">
-              <table>
-                <thead><tr><th>Врач</th><th>Дата и время</th><th>Пациент</th></tr></thead>
-                <tbody id="appointments"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </section>
-
-      <section id="doctor-view" hidden>
-        <section id="view-doctor-patients" class="app-view">
-          <div class="card">
-            <h2>Кабинет врача — Иванов И.И.</h2>
-            <p class="hint">Аналитика по прикреплённым пациентам и уведомления о критичных показателях.</p>
-            <div class="metrics-grid">
-              <div class="metric"><span>Пациент</span><strong>Иван Петров</strong></div>
-              <div class="metric"><span>Измерений</span><strong id="doctor-patient-count">0</strong></div>
-              <div class="metric"><span>Средний SpO2</span><strong id="doctor-avg-spo2">—</strong></div>
-              <div class="metric"><span>Динамика</span><strong id="doctor-patient-trend">—</strong></div>
-            </div>
-            <div class="doctor-summary">
-              <p>Последнее состояние: <span id="doctor-patient-risk" class="pill">—</span></p>
-              <p>SpO2: <strong id="doctor-patient-spo2">—</strong> · ПСВ: <strong id="doctor-patient-pef">—</strong></p>
-            </div>
-            <button id="doctor-plan-button" type="button" class="primary">Сформировать предварительный план (ИИ)</button>
-            <div id="doctor-plan-output" hidden></div>
-          </div>
-        </section>
-        <section id="view-doctor-alerts" class="app-view" hidden>
-          <div class="card">
-            <h2>Уведомления</h2>
-            <p class="hint">Активные уведомления о критичных показателях: <strong id="doctor-alerts-count">0</strong></p>
-            <div id="doctor-alerts" class="alerts-list"></div>
-          </div>
-        </section>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" id="bottom-nav" aria-label="Навигация приложения">
-      <div id="patient-nav" class="nav-items">
-        <button class="nav-item active" id="nav-diary" type="button" data-view="view-patient-diary">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5M12 10v6M9 13h6"/></svg>
-          <span>Дневник</span>
-        </button>
-        <button class="nav-item" id="nav-analytics" type="button" data-view="view-patient-analytics">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7M4 20h16"/></svg>
-          <span>Аналитика</span>
-        </button>
-        <button class="nav-item" id="nav-chat" type="button" data-view="view-patient-chat">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H9l-5 4V6Z"/></svg>
-          <span>Чат</span>
-        </button>
-        <button class="nav-item" id="nav-plan" type="button" data-view="view-patient-plan">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
-          <span>ИИ-план</span>
-        </button>
-        <button class="nav-item" id="nav-appointment" type="button" data-view="view-patient-appointment">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
-          <span>Запись</span>
-        </button>
+          <p id="plan-summary" class="plan-summary"></p>
+          <h3>Рекомендации</h3>
+          <ul id="plan-actions"></ul>
+          <h3>Терапия (обсудить с врачом)</h3>
+          <ul id="plan-medications"></ul>
+          <h3>Мониторинг</h3>
+          <ul id="plan-monitoring"></ul>
+          <h3>Красные флаги</h3>
+          <ul id="plan-red-flags"></ul>
+          <p id="plan-disclaimer" class="disclaimer"></p>
+        </div>
       </div>
-      <div id="doctor-nav" class="nav-items" hidden>
-        <button class="nav-item active" id="nav-doctor-patients" type="button" data-view="view-doctor-patients">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>
-          <span>Пациенты</span>
-        </button>
-        <button class="nav-item" id="nav-doctor-alerts" type="button" data-view="view-doctor-alerts">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
-          <span>Уведомления</span>
-          <span class="nav-badge" id="nav-alert-badge" hidden>0</span>
-        </button>
+
+      <div class="card" id="appointment-card">
+        <h2>Запись на приём</h2>
+        <p class="hint">Онлайн-запись к врачу (демонстрационный сценарий).</p>
+        <form id="appointment-form" novalidate>
+          <label>Врач
+            <select id="doctor">
+              <option value="">Выберите врача</option>
+              <option value="doctor-1">Иванов И.И. — пульмонолог</option>
+              <option value="doctor-2">Петрова А.С. — пульмонолог</option>
+            </select>
+          </label>
+          <label>Дата и время
+            <input id="slot" type="text" placeholder="2026-12-30T10:00">
+          </label>
+          <label>Пациент
+            <input id="patient" type="text" placeholder="ФИО пациента">
+          </label>
+          <label>Email
+            <input id="email" type="text" placeholder="patient@example.com">
+          </label>
+          <button id="book" type="submit" class="primary">Записаться</button>
+        </form>
+        <p id="message" role="status" hidden></p>
+        <div class="table-wrap" style="margin-top: 12px;">
+          <table>
+            <thead><tr><th>Врач</th><th>Дата и время</th><th>Пациент</th></tr></thead>
+            <tbody id="appointments"></tbody>
+          </table>
+        </div>
       </div>
-    </nav>
-  </div>
-</div>
+    </div>
+  </section>
+
+  <section id="doctor-view" hidden>
+    <div class="grid-2">
+      <div class="card">
+        <h2>Кабинет врача — Иванов И.И.</h2>
+        <p class="hint">Аналитика по прикреплённым пациентам и уведомления о критичных показателях.</p>
+        <div class="metrics-grid">
+          <div class="metric"><span>Пациент</span><strong>Иван Петров</strong></div>
+          <div class="metric"><span>Измерений</span><strong id="doctor-patient-count">0</strong></div>
+          <div class="metric"><span>Средний SpO2</span><strong id="doctor-avg-spo2">—</strong></div>
+          <div class="metric"><span>Динамика</span><strong id="doctor-patient-trend">—</strong></div>
+        </div>
+        <div class="doctor-summary">
+          <p>Последнее состояние: <span id="doctor-patient-risk" class="pill">—</span></p>
+          <p>SpO2: <strong id="doctor-patient-spo2">—</strong> · ПСВ: <strong id="doctor-patient-pef">—</strong></p>
+        </div>
+        <button id="doctor-plan-button" type="button" class="primary">Сформировать предварительный план (ИИ)</button>
+        <div id="doctor-plan-output" hidden></div>
+      </div>
+      <div class="card">
+        <h2>Уведомления о критичных показателях</h2>
+        <p class="hint">Активные уведомления: <strong id="doctor-alerts-count">0</strong></p>
+        <div id="doctor-alerts" class="alerts-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
 <script>
   const PATIENT = { name: 'Иван Петров', personalBestPeakFlow: 480 };
   const state = {
@@ -531,13 +401,6 @@
     STABLE: 'Стабильно',
     INSUFFICIENT_DATA: 'Мало данных'
   };
-  const PATIENT_VIEWS = [
-    'view-patient-diary', 'view-patient-analytics', 'view-patient-chat',
-    'view-patient-plan', 'view-patient-appointment'
-  ];
-  const DOCTOR_VIEWS = ['view-doctor-patients', 'view-doctor-alerts'];
-  let currentPatientView = 'view-patient-diary';
-  let currentDoctorView = 'view-doctor-patients';
 
   function round1(value) { return Math.round(value * 10) / 10; }
   function byId(id) { return document.getElementById(id); }
@@ -663,9 +526,8 @@
     const sorted = sortedAsc(state.measurements);
     if (sorted.length) {
       const latest = sorted[sorted.length - 1];
-      const assessment = assessMeasurement(latest);
-      const meta = RISK_META[assessment.level];
-      banner.textContent = 'Последнее состояние: ' + meta.label + ' (' + assessment.level + ')';
+      const meta = RISK_META[assessMeasurement(latest).level];
+      banner.textContent = 'Последнее состояние: ' + meta.label + ' (' + assessMeasurement(latest).level + ')';
       banner.className = 'status-banner risk-' + meta.css;
     } else {
       banner.textContent = 'Последнее состояние: нет измерений';
@@ -749,9 +611,6 @@
     container.innerHTML = '';
     const active = state.alerts.filter(alert => !alert.acknowledged).length;
     byId('doctor-alerts-count').textContent = String(active);
-    const badge = byId('nav-alert-badge');
-    badge.textContent = String(active);
-    badge.hidden = active === 0;
     if (!state.alerts.length) {
       container.appendChild(el('p', 'empty', 'Критичных уведомлений нет'));
       return;
@@ -964,44 +823,6 @@
     renderDoctor();
   }
 
-  function showView(viewId) {
-    PATIENT_VIEWS.concat(DOCTOR_VIEWS).forEach(id => {
-      const node = byId(id);
-      if (node) node.hidden = id !== viewId;
-    });
-    document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.view === viewId);
-    });
-    byId('app-content').scrollTop = 0;
-  }
-
-  function setRole(role) {
-    const isDoctor = role === 'doctor';
-    byId('patient-view').hidden = isDoctor;
-    byId('doctor-view').hidden = !isDoctor;
-    byId('patient-nav').hidden = isDoctor;
-    byId('doctor-nav').hidden = !isDoctor;
-    byId('tab-patient').classList.toggle('active', !isDoctor);
-    byId('tab-doctor').classList.toggle('active', isDoctor);
-    if (isDoctor) {
-      renderDoctor();
-      showView(currentDoctorView);
-    } else {
-      showView(currentPatientView);
-    }
-  }
-
-  document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const view = btn.dataset.view;
-      if (PATIENT_VIEWS.includes(view)) currentPatientView = view;
-      else currentDoctorView = view;
-      showView(view);
-    });
-  });
-  byId('tab-patient').addEventListener('click', () => setRole('patient'));
-  byId('tab-doctor').addEventListener('click', () => setRole('doctor'));
-
   function parseInteger(id, label) {
     const raw = byId(id).value.trim();
     if (!raw) return null;
@@ -1115,6 +936,20 @@
   byId('build-plan').addEventListener('click', buildPlan);
   byId('doctor-plan-button').addEventListener('click', buildDoctorPlan);
 
+  function setView(view) {
+    const patientView = byId('patient-view');
+    const doctorView = byId('doctor-view');
+    const patientTab = byId('tab-patient');
+    const doctorTab = byId('tab-doctor');
+    patientView.hidden = view !== 'patient';
+    doctorView.hidden = view !== 'doctor';
+    patientTab.classList.toggle('active', view === 'patient');
+    doctorTab.classList.toggle('active', view === 'doctor');
+    if (view === 'doctor') renderDoctor();
+  }
+  byId('tab-patient').addEventListener('click', () => setView('patient'));
+  byId('tab-doctor').addEventListener('click', () => setView('doctor'));
+
   const appointmentMessage = byId('message');
   const appointmentRows = [];
   const doctors = {
@@ -1160,7 +995,6 @@
 
   seedData();
   renderAll();
-  setRole('patient');
 </script>
 </body>
 </html>

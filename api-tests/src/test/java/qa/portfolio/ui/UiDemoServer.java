@@ -12,18 +12,23 @@ import java.nio.charset.StandardCharsets;
 public final class UiDemoServer implements AutoCloseable {
 
     private final HttpServer server;
-    private final byte[] html;
+    private final byte[] desktopHtml;
+    private final byte[] mobileHtml;
 
     public UiDemoServer() throws IOException {
-        try (InputStream stream = UiDemoServer.class.getResourceAsStream(
-                "/ui/appointments.html")) {
-            if (stream == null) {
-                throw new IllegalStateException("Не найден ресурс /ui/appointments.html");
-            }
-            this.html = stream.readAllBytes();
-        }
+        this.desktopHtml = loadResource("/ui/appointments.html");
+        this.mobileHtml = loadResource("/ui/mobile.html");
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         this.server.createContext("/", this::handle);
+    }
+
+    private static byte[] loadResource(String name) throws IOException {
+        try (InputStream stream = UiDemoServer.class.getResourceAsStream(name)) {
+            if (stream == null) {
+                throw new IllegalStateException("Не найден ресурс " + name);
+            }
+            return stream.readAllBytes();
+        }
     }
 
     public void start() {
@@ -49,6 +54,8 @@ public final class UiDemoServer implements AutoCloseable {
             exchange.close();
             return;
         }
+        String path = exchange.getRequestURI().getPath();
+        byte[] html = path.contains("mobile") ? mobileHtml : desktopHtml;
         exchange.getResponseHeaders().set(
                 "Content-Type", "text/html; charset=utf-8"
         );

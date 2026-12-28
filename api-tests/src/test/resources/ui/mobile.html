@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Мобильный доктор — астма</title>
+  <style>
+    :root {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1f2937;
+      background: #eef4fb;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --border: #e4e9f2;
+      --muted: #64748b;
+      --normal: #166534;
+      --normal-bg: #dcfce7;
+      --warning: #92400e;
+      --warning-bg: #fef3c7;
+      --critical: #991b1b;
+      --critical-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: #f3f6fb;
+    }
+    .phone-stage {
+      min-height: 100vh;
+      width: 100%;
+      background: #f3f6fb;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      min-width: 0;
+      background: #f3f6fb;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 14px 12px;
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #fff; font-weight: 700; font-size: 21px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, .28);
+    }
+    h1 { margin: 0; font-size: 15px; line-height: 1.2; }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 9.5px; line-height: 1.25; }
+    .role-switch {
+      flex-shrink: 0;
+      display: flex; gap: 3px; padding: 3px;
+      background: #e5edf9; border-radius: 10px;
+    }
+    .tab {
+      border: 0; background: transparent; padding: 6px 9px;
+      border-radius: 8px; font-weight: 600; color: #475569;
+      cursor: pointer; font-size: 11px;
+    }
+    .tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(15, 23, 42, .1); }
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 18px;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+    .app-view { animation: viewIn .18s ease; }
+    @keyframes viewIn {
+      from { opacity: .35; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    [hidden] { display: none !important; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(34, 54, 96, .06);
+      margin-bottom: 12px;
+      min-width: 0;
+    }
+    .card:last-child { margin-bottom: 0; }
+    h2 { margin: 0 0 8px; font-size: 17px; line-height: 1.25; }
+    h3 { margin: 14px 0 5px; font-size: 13px; color: #334155; }
+    .hint { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .badge {
+      display: inline-block; margin-left: 5px; padding: 2px 7px;
+      border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: #ede9fe; color: #5b21b6; vertical-align: middle;
+    }
+    form { display: grid; gap: 10px; }
+    .form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 600; color: #475569; }
+    input, select {
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fff;
+      color: #1f2937;
+      width: 100%;
+      min-width: 0;
+    }
+    button.primary {
+      justify-self: start;
+      padding: 9px 15px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.primary:hover { background: var(--primary-dark); }
+    #measurement-message, #chat-status, #message {
+      margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; font-size: 13px;
+    }
+    .error { background: var(--critical-bg); color: var(--critical); }
+    .success { background: var(--normal-bg); color: var(--normal); }
+    .status-banner {
+      margin: 12px 0; padding: 10px 12px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; background: #eef2ff; color: #3730a3;
+    }
+    .status-banner.risk-normal { background: var(--normal-bg); color: var(--normal); }
+    .status-banner.risk-warning { background: var(--warning-bg); color: var(--warning); }
+    .status-banner.risk-critical { background: var(--critical-bg); color: var(--critical); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+    .pill {
+      display: inline-block; padding: 3px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700;
+    }
+    .pill.normal { background: var(--normal-bg); color: var(--normal); }
+    .pill.warning { background: var(--warning-bg); color: var(--warning); }
+    .pill.critical { background: var(--critical-bg); color: var(--critical); }
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin-bottom: 10px;
+    }
+    .metric {
+      background: #f8fafc; border: 1px solid #eef2f7; border-radius: 12px;
+      padding: 9px 10px; display: flex; flex-direction: column; gap: 3px;
+    }
+    .metric span { color: var(--muted); font-size: 9.5px; text-transform: uppercase; letter-spacing: .04em; }
+    .metric strong { font-size: 15px; }
+    .zone-line, .risk-line { margin: 5px 0; font-size: 12px; color: #334155; }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+    .chart-label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+    .charts svg {
+      width: 100%; height: 70px; background: #f8fafc;
+      border: 1px solid #eef2f7; border-radius: 10px;
+    }
+    .charts polyline { fill: none; stroke: #2563eb; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .charts circle { fill: #2563eb; }
+    .chat-messages {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 310px; overflow-y: auto; margin-bottom: 12px;
+      padding: 3px 1px;
+    }
+    .chat-message { display: flex; }
+    .chat-message.from-patient { justify-content: flex-end; }
+    .chat-bubble {
+      max-width: 88%; padding: 9px 11px; border-radius: 13px;
+      background: #eef2ff; font-size: 12.5px; line-height: 1.4;
+    }
+    .chat-message.from-patient .chat-bubble { background: #dcfce7; }
+    .chat-author { display: block; font-size: 10px; font-weight: 700; color: #475569; margin-bottom: 2px; }
+    .chat-time { display: block; margin-top: 4px; font-size: 9.5px; color: var(--muted); }
+    .chat-form { grid-template-columns: 1fr auto; align-items: end; }
+    #plan-result, #doctor-plan-output {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;
+    }
+    .plan-status {
+      display: inline-block; margin: 0 0 8px; padding: 4px 9px;
+      border-radius: 999px; background: #ede9fe; color: #5b21b6;
+      font-size: 11px; font-weight: 700; line-height: 1.35;
+    }
+    .plan-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; margin-bottom: 8px; }
+    .plan-summary { font-size: 12.5px; line-height: 1.45; margin: 8px 0; }
+    #plan-result ul, #doctor-plan-output ul { margin: 4px 0 0 18px; padding: 0; font-size: 12px; line-height: 1.5; }
+    .disclaimer {
+      margin: 13px 0 0; padding: 10px 11px; border-radius: 10px;
+      background: #fff7ed; color: #9a3412; font-size: 11.5px; line-height: 1.45;
+    }
+    .doctor-summary { margin: 8px 0 12px; font-size: 13px; line-height: 1.6; }
+    .alerts-list { display: grid; gap: 9px; }
+    .alert-item {
+      border: 1px solid #fecaca; background: #fff1f2; border-radius: 13px;
+      padding: 11px; font-size: 12.5px; line-height: 1.45;
+    }
+    .alert-item.acknowledged { border-color: #e2e8f0; background: #f8fafc; color: #64748b; }
+    .alert-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted); margin-bottom: 5px; }
+    .alert-ack {
+      margin-top: 8px; border: 1px solid #cbd5e1; background: #fff;
+      border-radius: 8px; padding: 6px 10px; font-size: 11.5px; cursor: pointer;
+    }
+    .empty { color: var(--muted); font-size: 12.5px; margin: 0; }
+    #metrics-card table { font-size: 11.5px; }
+    #metrics-card th:nth-child(3), #metrics-card td:nth-child(3),
+    #metrics-card th:nth-child(4), #metrics-card td:nth-child(4),
+    #metrics-card th:nth-child(6), #metrics-card td:nth-child(6) {
+      display: none;
+    }
+    .bottom-nav {
+      flex-shrink: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 7px 6px calc(9px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 22px rgba(15, 23, 42, .07);
+    }
+    .nav-items { display: flex; gap: 2px; width: 100%; }
+    .nav-item {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 2px 5px;
+      border-radius: 12px;
+      color: #64748b;
+      font-size: 9.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-item svg { width: 21px; height: 21px; display: block; }
+    .nav-item.active { color: var(--primary); background: #eff6ff; }
+    .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: 12px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 9px;
+      line-height: 15px;
+      text-align: center;
+    }
+    @media (max-width: 520px) {
+      .app-shell { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="phone-stage">
+  <div class="app-shell" id="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo">+</div>
+        <div>
+          <h1>Мобильный доктор</h1>
+          <p class="subtitle">Астма · демо-версия (NDA)</p>
+        </div>
+      </div>
+      <div class="role-switch" role="tablist" aria-label="Роль">
+        <button id="tab-patient" class="tab active" type="button">Пациент</button>
+        <button id="tab-doctor" class="tab" type="button">Врач</button>
+      </div>
+    </header>
+
+    <main class="app-content" id="app-content">
+      <section id="patient-view">
+        <section id="view-patient-diary" class="app-view">
+          <div class="card" id="metrics-card">
+            <h2>Дневник показателей</h2>
+            <p class="hint">Вносите сатурацию, пульс, ЧДД, ПСВ и симптомы. При критичных значениях приложение автоматически уведомит прикреплённого врача.</p>
+            <form id="measurement-form" novalidate>
+              <label>Дата и время
+                <input id="measured-at" type="text" value="2026-12-29T09:00" placeholder="2026-12-29T09:00">
+              </label>
+              <div class="form-row">
+                <label>SpO2, %
+                  <input id="spo2" type="text" placeholder="95">
+                </label>
+                <label>ЧСС, уд/мин
+                  <input id="heart-rate" type="text" placeholder="80">
+                </label>
+                <label>ЧДД, /мин
+                  <input id="respiratory-rate" type="text" placeholder="16">
+                </label>
+              </div>
+              <div class="form-row">
+                <label>ПСВ, л/мин
+                  <input id="peak-flow" type="text" placeholder="420">
+                </label>
+                <label>Симптомы 0–10
+                  <input id="symptom-score" type="text" placeholder="2">
+                </label>
+              </div>
+              <label>Заметка
+                <input id="measurement-note" type="text" placeholder="Самочувствие, лекарства">
+              </label>
+              <button id="add-measurement" type="submit" class="primary">Добавить измерение</button>
+            </form>
+            <p id="measurement-message" role="status" hidden></p>
+            <div id="latest-status" class="status-banner">Последнее состояние: —</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Дата и время</th><th>SpO2</th><th>ЧСС</th><th>ЧДД</th>
+                    <th>ПСВ</th><th>Симптомы</th><th>Статус</th>
+                  </tr>
+                </thead>
+                <tbody id="measurements-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-patient-analytics" class="app-view" hidden>
+          <div class="card" id="analytics-card">
+            <h2>Аналитика пациента</h2>
+            <div class="metrics-grid">
+              <div class="metric"><span>Измерений</span><strong id="analytics-count">0</strong></div>
+              <div class="metric"><span>Средний SpO2</span><strong id="analytics-avg-spo2">—</strong></div>
+              <div class="metric"><span>Средний ПСВ</span><strong id="analytics-avg-pef">—</strong></div>
+              <div class="metric"><span>Динамика</span><strong id="analytics-trend">—</strong></div>
+            </div>
+            <p class="zone-line">Зона ПСВ: <span id="analytics-pef-zone">—</span></p>
+            <p class="risk-line">Риски: <span id="analytics-risk-summary">—</span></p>
+            <div class="charts">
+              <div>
+                <span class="chart-label">SpO2, %</span>
+                <svg id="spo2-chart" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="График SpO2">
+                  <polyline id="spo2-line" points=""></polyline>
+                  <g id="spo2-dots"></g>
+                </svg>
+              </div>
+              <div>
+                <span class="chart-label">ПСВ, л/мин</span>
+                <svg id="pef-chart" viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="График ПСВ">
+                  <polyline id="pef-line" points=""></polyline>
+                  <g id="pef-dots"></g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-patient-chat" class="app-view" hidden>
+          <div class="card" id="chat-card">
+            <h2>Чат с врачом</h2>
+            <div id="chat-messages" class="chat-messages"></div>
+            <form id="chat-form" class="chat-form" novalidate>
+              <input id="chat-input" type="text" placeholder="Написать врачу...">
+              <button id="chat-send" type="submit" class="primary">Отправить</button>
+            </form>
+            <p id="chat-status" role="status" hidden></p>
+          </div>
+        </section>
+
+        <section id="view-patient-plan" class="app-view" hidden>
+          <div class="card" id="plan-card">
+            <h2>Предварительный план лечения <span class="badge">ИИ-ассистент</span></h2>
+            <p class="hint">ИИ предлагает предварительный план на основе динамики показателей и демо-правил клинических рекомендаций. Итоговое решение и назначения — за врачом.</p>
+            <button id="build-plan" type="button" class="primary">Рассчитать предварительный план (ИИ)</button>
+            <div id="plan-result" hidden>
+              <p id="plan-status" class="plan-status"></p>
+              <div class="plan-meta">
+                <span>Риск: <strong id="plan-risk"></strong></span>
+                <span>Контроль: <strong id="plan-control"></strong></span>
+              </div>
+              <p id="plan-summary" class="plan-summary"></p>
+              <h3>Рекомендации</h3>
+              <ul id="plan-actions"></ul>
+              <h3>Терапия (обсудить с врачом)</h3>
+              <ul id="plan-medications"></ul>
+              <h3>Мониторинг</h3>
+              <ul id="plan-monitoring"></ul>
+              <h3>Красные флаги</h3>
+              <ul id="plan-red-flags"></ul>
+              <p id="plan-disclaimer" class="disclaimer"></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-patient-appointment" class="app-view" hidden>
+          <div class="card" id="appointment-card">
+            <h2>Запись на приём</h2>
+            <p class="hint">Онлайн-запись к врачу (демонстрационный сценарий).</p>
+            <form id="appointment-form" novalidate>
+              <label>Врач
+                <select id="doctor">
+                  <option value="">Выберите врача</option>
+                  <option value="doctor-1">Иванов И.И. — пульмонолог</option>
+                  <option value="doctor-2">Петрова А.С. — пульмонолог</option>
+                </select>
+              </label>
+              <label>Дата и время
+                <input id="slot" type="text" placeholder="2026-12-30T10:00">
+              </label>
+              <label>Пациент
+                <input id="patient" type="text" placeholder="ФИО пациента">
+              </label>
+              <label>Email
+                <input id="email" type="text" placeholder="patient@example.com">
+              </label>
+              <button id="book" type="submit" class="primary">Записаться</button>
+            </form>
+            <p id="message" role="status" hidden></p>
+            <div class="table-wrap" style="margin-top: 12px;">
+              <table>
+                <thead><tr><th>Врач</th><th>Дата и время</th><th>Пациент</th></tr></thead>
+                <tbody id="appointments"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="doctor-view" hidden>
+        <section id="view-doctor-patients" class="app-view">
+          <div class="card">
+            <h2>Кабинет врача — Иванов И.И.</h2>
+            <p class="hint">Аналитика по прикреплённым пациентам и уведомления о критичных показателях.</p>
+            <div class="metrics-grid">
+              <div class="metric"><span>Пациент</span><strong>Иван Петров</strong></div>
+              <div class="metric"><span>Измерений</span><strong id="doctor-patient-count">0</strong></div>
+              <div class="metric"><span>Средний SpO2</span><strong id="doctor-avg-spo2">—</strong></div>
+              <div class="metric"><span>Динамика</span><strong id="doctor-patient-trend">—</strong></div>
+            </div>
+            <div class="doctor-summary">
+              <p>Последнее состояние: <span id="doctor-patient-risk" class="pill">—</span></p>
+              <p>SpO2: <strong id="doctor-patient-spo2">—</strong> · ПСВ: <strong id="doctor-patient-pef">—</strong></p>
+            </div>
+            <button id="doctor-plan-button" type="button" class="primary">Сформировать предварительный план (ИИ)</button>
+            <div id="doctor-plan-output" hidden></div>
+          </div>
+        </section>
+        <section id="view-doctor-alerts" class="app-view" hidden>
+          <div class="card">
+            <h2>Уведомления</h2>
+            <p class="hint">Активные уведомления о критичных показателях: <strong id="doctor-alerts-count">0</strong></p>
+            <div id="doctor-alerts" class="alerts-list"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Навигация приложения">
+      <div id="patient-nav" class="nav-items">
+        <button class="nav-item active" id="nav-diary" type="button" data-view="view-patient-diary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4.5V3h6v1.5M12 10v6M9 13h6"/></svg>
+          <span>Дневник</span>
+        </button>
+        <button class="nav-item" id="nav-analytics" type="button" data-view="view-patient-analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7M4 20h16"/></svg>
+          <span>Аналитика</span>
+        </button>
+        <button class="nav-item" id="nav-chat" type="button" data-view="view-patient-chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H9l-5 4V6Z"/></svg>
+          <span>Чат</span>
+        </button>
+        <button class="nav-item" id="nav-plan" type="button" data-view="view-patient-plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>
+          <span>ИИ-план</span>
+        </button>
+        <button class="nav-item" id="nav-appointment" type="button" data-view="view-patient-appointment">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+          <span>Запись</span>
+        </button>
+      </div>
+      <div id="doctor-nav" class="nav-items" hidden>
+        <button class="nav-item active" id="nav-doctor-patients" type="button" data-view="view-doctor-patients">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg>
+          <span>Пациенты</span>
+        </button>
+        <button class="nav-item" id="nav-doctor-alerts" type="button" data-view="view-doctor-alerts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+          <span>Уведомления</span>
+          <span class="nav-badge" id="nav-alert-badge" hidden>0</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+</div>
+<script>
+  const PATIENT = { name: 'Иван Петров', personalBestPeakFlow: 480 };
+  const state = {
+    measurements: [],
+    chat: [],
+    alerts: [],
+    nextMeasurementId: 5,
+    nextAlertId: 1,
+    nextChatId: 3,
+    nextAppointmentId: 1
+  };
+  const RISK_META = {
+    NORMAL: { label: 'Норма', css: 'normal' },
+    WARNING: { label: 'Внимание', css: 'warning' },
+    CRITICAL: { label: 'Критично', css: 'critical' }
+  };
+  const TREND_LABELS = {
+    WORSENING: 'Ухудшение',
+    IMPROVING: 'Улучшение',
+    STABLE: 'Стабильно',
+    INSUFFICIENT_DATA: 'Мало данных'
+  };
+  const PATIENT_VIEWS = [
+    'view-patient-diary', 'view-patient-analytics', 'view-patient-chat',
+    'view-patient-plan', 'view-patient-appointment'
+  ];
+  const DOCTOR_VIEWS = ['view-doctor-patients', 'view-doctor-alerts'];
+  let currentPatientView = 'view-patient-diary';
+  let currentDoctorView = 'view-doctor-patients';
+
+  function round1(value) { return Math.round(value * 10) / 10; }
+  function byId(id) { return document.getElementById(id); }
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function assessMeasurement(m) {
+    const pefPct = round1(m.peakFlow * 100 / PATIENT.personalBestPeakFlow);
+    const critical = [];
+    const warning = [];
+    if (m.spo2 < 92) critical.push('SpO2 ' + m.spo2 + '% ниже 92%');
+    else if (m.spo2 < 95) warning.push('SpO2 ' + m.spo2 + '% (92–94%)');
+    if (m.heartRate > 120) critical.push('ЧСС ' + m.heartRate + ' уд/мин выше 120');
+    else if (m.heartRate > 100) warning.push('ЧСС ' + m.heartRate + ' уд/мин (101–120)');
+    if (m.respiratoryRate > 24) critical.push('ЧДД ' + m.respiratoryRate + '/мин выше 24');
+    else if (m.respiratoryRate > 20) warning.push('ЧДД ' + m.respiratoryRate + '/мин (21–24)');
+    if (pefPct < 50) critical.push('ПСВ ' + m.peakFlow + ' л/мин (' + pefPct + '% от лучшего, ниже 50%)');
+    else if (pefPct < 80) warning.push('ПСВ ' + m.peakFlow + ' л/мин (' + pefPct + '% от лучшего, 50–79%)');
+    if (m.symptomScore >= 7) critical.push('Симптомы ' + m.symptomScore + '/10 (7 и выше)');
+    else if (m.symptomScore >= 4) warning.push('Симптомы ' + m.symptomScore + '/10 (4–6)');
+    const level = critical.length ? 'CRITICAL' : warning.length ? 'WARNING' : 'NORMAL';
+    return { level, reasons: critical.concat(warning), pefPct };
+  }
+
+  function sortedAsc(list) {
+    return list.slice().sort((a, b) => {
+      if (a.measuredAt !== b.measuredAt) return a.measuredAt < b.measuredAt ? -1 : 1;
+      return a.id - b.id;
+    });
+  }
+
+  function calculateDynamics(list) {
+    const sorted = sortedAsc(list);
+    if (sorted.length < 2) {
+      return {
+        dataPoints: sorted.length,
+        trend: 'INSUFFICIENT_DATA',
+        spo2Change: 0, heartRateChange: 0, respiratoryRateChange: 0,
+        peakFlowChange: 0, peakFlowPercentChange: 0, symptomScoreChange: 0,
+        summary: sorted.length ? 'Недостаточно данных для оценки динамики' : 'Нет измерений для оценки динамики'
+      };
+    }
+    const first = sorted[0];
+    const last = sorted[sorted.length - 1];
+    const spo2Change = last.spo2 - first.spo2;
+    const heartRateChange = last.heartRate - first.heartRate;
+    const respiratoryRateChange = last.respiratoryRate - first.respiratoryRate;
+    const peakFlowChange = last.peakFlow - first.peakFlow;
+    const peakFlowPercentChange = round1((last.peakFlow - first.peakFlow) * 100 / first.peakFlow);
+    const symptomScoreChange = last.symptomScore - first.symptomScore;
+    let score = 0;
+    if (spo2Change <= -2) score += 2; else if (spo2Change >= 2) score -= 2;
+    if (peakFlowPercentChange <= -10) score += 2; else if (peakFlowPercentChange >= 10) score -= 2;
+    if (symptomScoreChange >= 2) score += 2; else if (symptomScoreChange <= -2) score -= 2;
+    if (heartRateChange >= 10) score += 1; else if (heartRateChange <= -10) score -= 1;
+    if (respiratoryRateChange >= 3) score += 1; else if (respiratoryRateChange <= -3) score -= 1;
+    const trend = score >= 1 ? 'WORSENING' : score <= -1 ? 'IMPROVING' : 'STABLE';
+    const signed = value => (value >= 0 ? '+' : '') + value.toFixed(1);
+    let summary;
+    if (trend === 'WORSENING') {
+      summary = 'Отрицательная динамика: SpO2 ' + signed(spo2Change) + ', ПСВ ' + signed(peakFlowChange)
+        + ' л/мин (' + signed(peakFlowPercentChange) + '%), симптомы ' + signed(symptomScoreChange);
+    } else if (trend === 'IMPROVING') {
+      summary = 'Положительная динамика: SpO2 ' + signed(spo2Change) + ', ПСВ ' + signed(peakFlowChange)
+        + ' л/мин (' + signed(peakFlowPercentChange) + '%), симптомы ' + signed(symptomScoreChange);
+    } else {
+      summary = 'Показатели стабильны без значимой динамики';
+    }
+    return {
+      dataPoints: sorted.length, trend,
+      spo2Change: round1(spo2Change),
+      heartRateChange: round1(heartRateChange),
+      respiratoryRateChange: round1(respiratoryRateChange),
+      peakFlowChange: round1(peakFlowChange),
+      peakFlowPercentChange,
+      symptomScoreChange: round1(symptomScoreChange),
+      summary
+    };
+  }
+
+  function seedData() {
+    [
+      [1, '2026-12-23T08:30', 97, 78, 16, 430, 2, 'Утро, самочувствие хорошее'],
+      [2, '2026-12-25T08:40', 95, 88, 18, 350, 4, 'Небольшая одышка при подъёме по лестнице'],
+      [3, '2026-12-27T09:00', 96, 82, 17, 390, 3, 'Состояние стабильное'],
+      [4, '2026-12-29T08:20', 95, 86, 18, 370, 4, 'Сухой кашель вечером']
+    ].forEach(row => {
+      state.measurements.push({
+        id: row[0], measuredAt: row[1], spo2: row[2], heartRate: row[3],
+        respiratoryRate: row[4], peakFlow: row[5], symptomScore: row[6], note: row[7]
+      });
+    });
+    state.chat = [
+      { id: 1, sender: 'DOCTOR', text: 'Здравствуйте! Как самочувствие? Продолжайте заполнять дневник показателей.', at: '2026-12-28T10:15' },
+      { id: 2, sender: 'PATIENT', text: 'Здравствуйте! Сатурация 95–97%, небольшая одышка при нагрузке.', at: '2026-12-28T10:20' }
+    ];
+  }
+
+  function renderMeasurements() {
+    const body = byId('measurements-body');
+    body.innerHTML = '';
+    const rows = sortedAsc(state.measurements).reverse();
+    rows.forEach(m => {
+      const assessment = assessMeasurement(m);
+      const meta = RISK_META[assessment.level];
+      const tr = document.createElement('tr');
+      tr.dataset.risk = assessment.level;
+      [
+        m.measuredAt, m.spo2 + '%', String(m.heartRate),
+        String(m.respiratoryRate), m.peakFlow + ' л/мин',
+        m.symptomScore + '/10'
+      ].forEach(value => tr.appendChild(el('td', '', value)));
+      const statusCell = el('td');
+      statusCell.appendChild(el('span', 'pill ' + meta.css, meta.label));
+      tr.appendChild(statusCell);
+      body.appendChild(tr);
+    });
+    const banner = byId('latest-status');
+    const sorted = sortedAsc(state.measurements);
+    if (sorted.length) {
+      const latest = sorted[sorted.length - 1];
+      const assessment = assessMeasurement(latest);
+      const meta = RISK_META[assessment.level];
+      banner.textContent = 'Последнее состояние: ' + meta.label + ' (' + assessment.level + ')';
+      banner.className = 'status-banner risk-' + meta.css;
+    } else {
+      banner.textContent = 'Последнее состояние: нет измерений';
+      banner.className = 'status-banner';
+    }
+  }
+
+  function renderChart(prefix, values, minValue, maxValue) {
+    const line = byId(prefix + '-line');
+    const dots = byId(prefix + '-dots');
+    dots.innerHTML = '';
+    if (!values.length) {
+      line.setAttribute('points', '');
+      return;
+    }
+    const points = [];
+    values.forEach((value, index) => {
+      const x = values.length === 1 ? 150 : 12 + (276 * index / (values.length - 1));
+      const ratio = Math.max(0, Math.min(1, (value - minValue) / (maxValue - minValue)));
+      const y = 68 - ratio * 56;
+      points.push(x.toFixed(1) + ',' + y.toFixed(1));
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', x.toFixed(1));
+      circle.setAttribute('cy', y.toFixed(1));
+      circle.setAttribute('r', '3.2');
+      dots.appendChild(circle);
+    });
+    line.setAttribute('points', points.join(' '));
+  }
+
+  function renderAnalytics() {
+    const sorted = sortedAsc(state.measurements);
+    const count = sorted.length;
+    const avg = key => count ? round1(sorted.reduce((sum, m) => sum + m[key], 0) / count) : 0;
+    const dynamics = calculateDynamics(sorted);
+    const assessment = count ? assessMeasurement(sorted[count - 1]) : null;
+    let normalCount = 0, warningCount = 0, criticalCount = 0;
+    sorted.forEach(m => {
+      const level = assessMeasurement(m).level;
+      if (level === 'NORMAL') normalCount++;
+      else if (level === 'WARNING') warningCount++;
+      else criticalCount++;
+    });
+    byId('analytics-count').textContent = String(count);
+    byId('analytics-avg-spo2').textContent = count ? avg('spo2') + '%' : '—';
+    byId('analytics-avg-pef').textContent = count ? avg('peakFlow') + ' л/мин' : '—';
+    byId('analytics-trend').textContent = TREND_LABELS[dynamics.trend];
+    const pefPct = assessment ? assessment.pefPct : 0;
+    const zone = pefPct >= 80 ? 'Зелёная зона' : pefPct >= 50 ? 'Жёлтая зона' : 'Красная зона';
+    byId('analytics-pef-zone').textContent = count ? zone + ' · ' + pefPct + '% от лучшего' : '—';
+    byId('analytics-risk-summary').textContent =
+      'Норма: ' + normalCount + ' · Внимание: ' + warningCount + ' · Критично: ' + criticalCount;
+    renderChart('spo2', sorted.map(m => m.spo2), 85, 100);
+    renderChart('pef', sorted.map(m => m.peakFlow), 100, PATIENT.personalBestPeakFlow + 40);
+  }
+
+  function renderChat() {
+    const container = byId('chat-messages');
+    container.innerHTML = '';
+    state.chat.forEach(message => {
+      const wrapper = el('div', 'chat-message ' + (message.sender === 'PATIENT' ? 'from-patient' : 'from-doctor'));
+      const bubble = el('div', 'chat-bubble');
+      bubble.appendChild(el('span', 'chat-author', message.sender === 'PATIENT' ? 'Вы' : 'Врач · Иванов И.И.'));
+      bubble.appendChild(el('p', '', message.text));
+      bubble.appendChild(el('span', 'chat-time', message.at));
+      wrapper.appendChild(bubble);
+      container.appendChild(wrapper);
+    });
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function acknowledgeAlert(id) {
+    const alert = state.alerts.find(item => item.id === id);
+    if (alert) alert.acknowledged = true;
+    renderAlerts();
+    renderDoctor();
+  }
+
+  function renderAlerts() {
+    const container = byId('doctor-alerts');
+    container.innerHTML = '';
+    const active = state.alerts.filter(alert => !alert.acknowledged).length;
+    byId('doctor-alerts-count').textContent = String(active);
+    const badge = byId('nav-alert-badge');
+    badge.textContent = String(active);
+    badge.hidden = active === 0;
+    if (!state.alerts.length) {
+      container.appendChild(el('p', 'empty', 'Критичных уведомлений нет'));
+      return;
+    }
+    state.alerts.forEach(alert => {
+      const item = el('div', 'alert-item' + (alert.acknowledged ? ' acknowledged' : ''));
+      const meta = el('div', 'alert-meta');
+      meta.appendChild(el('strong', '', alert.acknowledged ? 'Обработано' : 'Критично'));
+      meta.appendChild(el('span', '', alert.createdAt));
+      item.appendChild(meta);
+      item.appendChild(el('div', '', alert.message));
+      if (!alert.acknowledged) {
+        const button = el('button', 'alert-ack', 'Отметить обработанным');
+        button.type = 'button';
+        button.addEventListener('click', () => acknowledgeAlert(alert.id));
+        item.appendChild(button);
+      }
+      container.appendChild(item);
+    });
+  }
+
+  function renderDoctor() {
+    const sorted = sortedAsc(state.measurements);
+    const count = sorted.length;
+    const dynamics = calculateDynamics(sorted);
+    const avgSpo2 = count ? round1(sorted.reduce((sum, m) => sum + m.spo2, 0) / count) : 0;
+    const latest = count ? sorted[count - 1] : null;
+    const assessment = latest ? assessMeasurement(latest) : null;
+    byId('doctor-patient-count').textContent = String(count);
+    byId('doctor-avg-spo2').textContent = count ? avgSpo2 + '%' : '—';
+    byId('doctor-patient-trend').textContent = TREND_LABELS[dynamics.trend];
+    const risk = byId('doctor-patient-risk');
+    if (assessment) {
+      const meta = RISK_META[assessment.level];
+      risk.textContent = meta.label;
+      risk.className = 'pill ' + meta.css;
+    } else {
+      risk.textContent = 'Нет данных';
+      risk.className = 'pill';
+    }
+    byId('doctor-patient-spo2').textContent = latest ? latest.spo2 + '%' : '—';
+    byId('doctor-patient-pef').textContent = latest
+      ? latest.peakFlow + ' л/мин (' + assessment.pefPct + '%)' : '—';
+  }
+
+  function buildPlanObject() {
+    const sorted = sortedAsc(state.measurements);
+    if (!sorted.length) return null;
+    const latest = sorted[sorted.length - 1];
+    const assessment = assessMeasurement(latest);
+    const dynamics = calculateDynamics(sorted);
+    const level = assessment.level;
+    let controlLevel, controlStatus;
+    if (level === 'CRITICAL') {
+      controlLevel = 'UNCONTROLLED';
+      controlStatus = 'Неконтролируемая';
+    } else if (level === 'WARNING' || dynamics.trend === 'WORSENING' || latest.symptomScore > 2) {
+      controlLevel = 'PARTIAL';
+      controlStatus = 'Частично контролируемая';
+    } else {
+      controlLevel = 'CONTROLLED';
+      controlStatus = 'Контролируемая';
+    }
+    const reasonsText = assessment.reasons.length ? assessment.reasons.join('; ') : 'отклонений нет';
+    let summary;
+    if (level === 'CRITICAL') {
+      summary = 'Неконтролируемая бронхиальная астма: выявлены критичные показатели ('
+        + reasonsText + '). Требуется срочная оценка врачом.';
+    } else if (controlLevel !== 'CONTROLLED') {
+      summary = 'Частично контролируемая бронхиальная астма: ' + reasonsText + '. '
+        + (dynamics.trend === 'WORSENING'
+          ? 'Динамика отрицательная по сравнению с предыдущими измерениями.'
+          : 'Рекомендовано наблюдение в динамике.');
+    } else {
+      summary = 'Контролируемое течение: показатели в пределах целевых значений, значимой отрицательной динамики нет.';
+    }
+    const actions = ['Продолжать ведение дневника показателей (SpO2, ЧСС, ЧДД, ПСВ, симптомы).'];
+    if (level === 'CRITICAL') {
+      actions.push('Немедленно связаться с лечащим врачом или вызвать скорую помощь при нарастающей одышке, цианозе или спутанности сознания.');
+      actions.push('Повторить измерение SpO2, ЧСС и ПСВ после стабилизации состояния.');
+    } else if (level === 'WARNING') {
+      actions.push('Связаться с лечащим врачом для оценки показателей в ближайшее время.');
+    }
+    if (dynamics.trend === 'WORSENING') {
+      actions.push('Обсудить с врачом коррекцию терапии из-за отрицательной динамики (ПСВ/SpO2/симптомы).');
+    } else if (dynamics.trend === 'IMPROVING') {
+      actions.push('Продолжать текущий план: динамика положительная, контроль через 2–4 недели.');
+    } else if (dynamics.trend === 'STABLE') {
+      actions.push('Плановый контроль показателей и визит к врачу по расписанию.');
+    }
+    actions.push('Не менять дозы и схему базисной терапии самостоятельно.');
+
+    let medications;
+    if (level === 'CRITICAL') {
+      medications = ['Экстренная помощь (кислород, бронхолитики, системные ГКС) — только по решению врача или скорой помощи; не откладывать медицинскую оценку.'];
+    } else if (level === 'WARNING' || dynamics.trend === 'WORSENING') {
+      medications = ['Рассмотреть step-up базисной терапии по клиническим рекомендациям (например, усиление ИГКС или комбинация ИГКС/ДДБА); препарат и дозу определяет врач.'];
+    } else {
+      medications = ['Продолжить текущую базисную терапию (ИГКС); проверить приверженность и технику ингаляции.'];
+    }
+    let monitoring;
+    if (level === 'CRITICAL') {
+      monitoring = ['SpO2 и ЧСС — каждые 15–30 минут до осмотра врачом; ПСВ — после стабилизации.'];
+    } else if (level === 'WARNING') {
+      monitoring = ['SpO2, ЧСС, ЧДД, ПСВ — 2 раза в день (утро/вечер) в течение 3–5 дней.'];
+    } else {
+      monitoring = ['SpO2, ЧСС, ЧДД, ПСВ — ежедневно 1–2 раза в день; симптомы — по шкале 0–10.'];
+    }
+    return {
+      status: 'PRELIMINARY',
+      riskLevel: level,
+      controlLevel,
+      controlStatus,
+      summary,
+      actions,
+      medications,
+      monitoring,
+      redFlags: [
+        'SpO2 < 92%', 'ЧСС > 120 уд/мин', 'ЧДД > 24/мин',
+        'ПСВ < 50% от лучшего', 'Симптомы ≥ 7/10',
+        'Нарастающая одышка, невозможность говорить, цианоз'
+      ],
+      disclaimer: 'Предварительный план сформирован ИИ-ассистентом по демо-правилам и не является медицинским назначением. Обязателен к проверке и утверждению лечащим врачом.',
+      guidelineBasis: 'Демо-правила на основе общих принципов клинических рекомендаций по бронхиальной астме (GINA/РКР): оценка контроля, зоны ПСВ, ступенчатая терапия.',
+      requiresDoctorApproval: true,
+      source: 'AI-ассистент (демо, клинические правила)'
+    };
+  }
+
+  function fillPlan(plan) {
+    byId('plan-status').textContent = 'Предварительный план (PRELIMINARY) · требует подтверждения врача';
+    byId('plan-risk').textContent = RISK_META[plan.riskLevel].label + ' (' + plan.riskLevel + ')';
+    byId('plan-control').textContent = plan.controlStatus + ' (' + plan.controlLevel + ')';
+    byId('plan-summary').textContent = plan.summary;
+    const fillList = (id, items) => {
+      const list = byId(id);
+      list.innerHTML = '';
+      items.forEach(item => list.appendChild(el('li', '', item)));
+    };
+    fillList('plan-actions', plan.actions);
+    fillList('plan-medications', plan.medications);
+    fillList('plan-monitoring', plan.monitoring);
+    fillList('plan-red-flags', plan.redFlags);
+    byId('plan-disclaimer').textContent = plan.disclaimer;
+  }
+
+  function buildPlan() {
+    const plan = buildPlanObject();
+    if (!plan) {
+      byId('plan-result').hidden = true;
+      const message = byId('measurement-message');
+      message.hidden = false;
+      message.className = 'error';
+      message.textContent = 'Добавьте хотя бы одно измерение для расчёта плана';
+      return;
+    }
+    fillPlan(plan);
+    byId('plan-result').hidden = false;
+  }
+
+  function buildDoctorPlan() {
+    const plan = buildPlanObject();
+    const output = byId('doctor-plan-output');
+    if (!plan) {
+      output.hidden = true;
+      return;
+    }
+    output.innerHTML = '';
+    output.appendChild(el('p', 'plan-status', 'Предварительный план (PRELIMINARY) · требует подтверждения врача'));
+    const meta = el('div', 'plan-meta');
+    const riskText = el('span');
+    riskText.textContent = 'Риск: ' + RISK_META[plan.riskLevel].label + ' (' + plan.riskLevel + ')';
+    const controlText = el('span');
+    controlText.textContent = 'Контроль: ' + plan.controlStatus + ' (' + plan.controlLevel + ')';
+    meta.append(riskText, controlText);
+    output.appendChild(meta);
+    output.appendChild(el('p', 'plan-summary', plan.summary));
+    const sections = [
+      ['Рекомендации', plan.actions],
+      ['Терапия (обсудить с врачом)', plan.medications],
+      ['Мониторинг', plan.monitoring],
+      ['Красные флаги', plan.redFlags]
+    ];
+    sections.forEach(([title, items]) => {
+      output.appendChild(el('h3', '', title));
+      const ul = document.createElement('ul');
+      items.forEach(item => ul.appendChild(el('li', '', item)));
+      output.appendChild(ul);
+    });
+    output.appendChild(el('p', 'disclaimer', plan.disclaimer));
+    output.hidden = false;
+  }
+
+  function createAlertFor(measurement, assessment) {
+    state.alerts.unshift({
+      id: state.nextAlertId++,
+      patientName: PATIENT.name,
+      riskLevel: 'CRITICAL',
+      message: 'Критичные показатели пациента ' + PATIENT.name + ': ' + assessment.reasons.join('; '),
+      createdAt: measurement.measuredAt,
+      acknowledged: false
+    });
+  }
+
+  function renderAll() {
+    renderMeasurements();
+    renderAnalytics();
+    renderChat();
+    renderAlerts();
+    renderDoctor();
+  }
+
+  function showView(viewId) {
+    PATIENT_VIEWS.concat(DOCTOR_VIEWS).forEach(id => {
+      const node = byId(id);
+      if (node) node.hidden = id !== viewId;
+    });
+    document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === viewId);
+    });
+    byId('app-content').scrollTop = 0;
+  }
+
+  function setRole(role) {
+    const isDoctor = role === 'doctor';
+    byId('patient-view').hidden = isDoctor;
+    byId('doctor-view').hidden = !isDoctor;
+    byId('patient-nav').hidden = isDoctor;
+    byId('doctor-nav').hidden = !isDoctor;
+    byId('tab-patient').classList.toggle('active', !isDoctor);
+    byId('tab-doctor').classList.toggle('active', isDoctor);
+    if (isDoctor) {
+      renderDoctor();
+      showView(currentDoctorView);
+    } else {
+      showView(currentPatientView);
+    }
+  }
+
+  document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const view = btn.dataset.view;
+      if (PATIENT_VIEWS.includes(view)) currentPatientView = view;
+      else currentDoctorView = view;
+      showView(view);
+    });
+  });
+  byId('tab-patient').addEventListener('click', () => setRole('patient'));
+  byId('tab-doctor').addEventListener('click', () => setRole('doctor'));
+
+  function parseInteger(id, label) {
+    const raw = byId(id).value.trim();
+    if (!raw) return null;
+    if (!/^-?\d+$/.test(raw)) return { error: label + ' должен быть числом' };
+    return Number(raw);
+  }
+
+  byId('measurement-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const message = byId('measurement-message');
+    const fail = text => {
+      message.hidden = false;
+      message.className = 'error';
+      message.textContent = text;
+    };
+    const measuredAt = byId('measured-at').value.trim();
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(measuredAt)) {
+      fail('Укажите дату и время в формате 2026-12-29T09:00');
+      return;
+    }
+    const values = {
+      spo2: parseInteger('spo2', 'SpO2'),
+      heartRate: parseInteger('heart-rate', 'ЧСС'),
+      respiratoryRate: parseInteger('respiratory-rate', 'ЧДД'),
+      peakFlow: parseInteger('peak-flow', 'ПСВ'),
+      symptomScore: parseInteger('symptom-score', 'Симптомы')
+    };
+    for (const key of Object.keys(values)) {
+      if (values[key] === null) {
+        fail('Заполните все поля измерения');
+        return;
+      }
+      if (typeof values[key] === 'object') {
+        fail(values[key].error);
+        return;
+      }
+    }
+    if (values.spo2 < 70 || values.spo2 > 100) {
+      fail('SpO2 должен быть от 70 до 100');
+      return;
+    }
+    if (values.heartRate < 30 || values.heartRate > 220) {
+      fail('ЧСС должен быть от 30 до 220');
+      return;
+    }
+    if (values.respiratoryRate < 5 || values.respiratoryRate > 60) {
+      fail('ЧДД должен быть от 5 до 60');
+      return;
+    }
+    if (values.peakFlow < 50 || values.peakFlow > 800) {
+      fail('ПСВ должен быть от 50 до 800');
+      return;
+    }
+    if (values.symptomScore < 0 || values.symptomScore > 10) {
+      fail('Симптомы должны быть от 0 до 10');
+      return;
+    }
+    const measurement = {
+      id: state.nextMeasurementId++,
+      measuredAt,
+      spo2: values.spo2,
+      heartRate: values.heartRate,
+      respiratoryRate: values.respiratoryRate,
+      peakFlow: values.peakFlow,
+      symptomScore: values.symptomScore,
+      note: byId('measurement-note').value.trim()
+    };
+    state.measurements.push(measurement);
+    const assessment = assessMeasurement(measurement);
+    if (assessment.level === 'CRITICAL') {
+      createAlertFor(measurement, assessment);
+    }
+    renderAll();
+    if (!byId('plan-result').hidden) buildPlan();
+    if (!byId('doctor-plan-output').hidden) buildDoctorPlan();
+    message.hidden = false;
+    message.className = 'success';
+    message.textContent = 'Измерение добавлено';
+    byId('spo2').value = '';
+    byId('heart-rate').value = '';
+    byId('respiratory-rate').value = '';
+    byId('peak-flow').value = '';
+    byId('symptom-score').value = '';
+    byId('measurement-note').value = '';
+  });
+
+  byId('chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const input = byId('chat-input');
+    const status = byId('chat-status');
+    const text = input.value.trim();
+    if (!text) {
+      status.hidden = false;
+      status.className = 'error';
+      status.textContent = 'Введите сообщение';
+      return;
+    }
+    state.chat.push({
+      id: state.nextChatId++,
+      sender: 'PATIENT',
+      text,
+      at: 'сейчас'
+    });
+    renderChat();
+    input.value = '';
+    status.hidden = false;
+    status.className = 'success';
+    status.textContent = 'Отправлено';
+  });
+
+  byId('build-plan').addEventListener('click', buildPlan);
+  byId('doctor-plan-button').addEventListener('click', buildDoctorPlan);
+
+  const appointmentMessage = byId('message');
+  const appointmentRows = [];
+  const doctors = {
+    'doctor-1': 'Иванов И.И. — пульмонолог',
+    'doctor-2': 'Петрова А.С. — пульмонолог'
+  };
+  function showAppointmentMessage(text, isError) {
+    appointmentMessage.hidden = false;
+    appointmentMessage.textContent = text;
+    appointmentMessage.className = isError ? 'error' : 'success';
+  }
+  byId('appointment-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const doctor = byId('doctor').value;
+    const slot = byId('slot').value.trim();
+    const patient = byId('patient').value.trim();
+    const email = byId('email').value.trim();
+    if (!doctor || !slot || !patient || !email) {
+      showAppointmentMessage('Заполните все поля', true);
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(slot)) {
+      showAppointmentMessage('Укажите дату и время в формате 2026-12-30T10:00', true);
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      showAppointmentMessage('Укажите корректный email', true);
+      return;
+    }
+    if (appointmentRows.some(row => row.doctor === doctor && row.slot === slot)) {
+      showAppointmentMessage('Слот уже занят', true);
+      return;
+    }
+    appointmentRows.push({ doctor, slot, patient, email });
+    const tr = document.createElement('tr');
+    tr.appendChild(el('td', '', doctors[doctor] || doctor));
+    tr.appendChild(el('td', '', slot));
+    tr.appendChild(el('td', '', patient));
+    byId('appointments').appendChild(tr);
+    showAppointmentMessage('Запись создана', false);
+    byId('appointment-form').reset();
+  });
+
+  seedData();
+  renderAll();
+  setRole('patient');
+</script>
+</body>
+</html>

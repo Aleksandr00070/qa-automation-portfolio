@@ -8,6 +8,16 @@ Page Object, SQL-проверок, Postman-коллекции, тест-диза
 > и не нарушает NDA. Домен «запись к врачу» вдохновлён опытом тестирования
 > медицинских сервисов, но реализация полностью демонстрационная.
 
+## Скриншоты
+
+| UI-тесты (Selenium + Page Object) | Postman/Newman: 9 запросов, 17 проверок |
+|---|---|
+| ![UI-тесты](docs/screenshots/01-ui-tests.png) | ![Newman-отчёт](docs/screenshots/02-newman-report.png) |
+
+**CI GitHub Actions:** зелёный прогон Maven-тестов (API, UI, SQL, Mockito).
+
+![CI GitHub Actions](docs/screenshots/03-ci-actions.png)
+
 ## Что подтверждает портфолио
 
 | Навык из резюме | Где подтверждение |

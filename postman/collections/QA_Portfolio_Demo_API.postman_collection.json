@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "b4d6f6c8-6a0e-4c8a-9f2a-qa-portfolio-0001",
-    "name": "QA Portfolio — Demo Medical API",
-    "description": "Синтетическая коллекция для портфолио: health-check, аутентификация, запись на приём, регрессия BUG-241 и удаление.",
+    "name": "QA Portfolio — Medical API",
+    "description": "Коллекция API-тестов для портфолио: health-check, аутентификация, запись на приём, регрессия BUG-241 и удаление.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

@@ -1,39 +1,59 @@
-# QA Automation Portfolio — Java, REST Assured, Selenium, SQL
+# QA Automation Portfolio — «Мобильный доктор — астма» (Java, REST Assured, Selenium, SQL)
 
 **Демонстрационная версия приложения:** реальный проект нельзя выложить по NDA.
 В репозитории — публичное портфолио **QA Automation Engineer (Middle)**: примеры
-автотестов, Page Object, SQL-проверок, Postman-коллекции, тест-дизайна и баг-репорта.
+автотестов, Page Object, SQL-проверок, Postman-коллекции, тест-дизайна и баг-репорта
+для учебного сервиса «Мобильный доктор — астма».
 
 > **Важно:** приложение в репозитории — демонстрационная версия, поскольку
-> реальный проект нельзя выложить по NDA. Все данные, врачи, пациенты, записи
-> и API — синтетические. Репозиторий не содержит кода, данных, переписки или
-> артефактов работодателей. Домен «запись к врачу» вдохновлён опытом тестирования
-> медицинских сервисов, но реализация полностью демонстрационная.
+> реальный проект нельзя выложить по NDA. Все данные, врачи, пациенты, записи,
+> показатели, сообщения и планы — синтетические. Репозиторий не содержит кода,
+> данных, переписки или артефактов работодателей. ИИ-ассистент в демо — это
+> детерминированные правила по мотивам клинических рекомендаций, а не
+> медицинское назначение и не медицинское изделие.
+
+## Возможности демо-приложения
+
+1. **Связь с доктором (встроенный чат)** — пациент и его лечащий врач обмениваются
+   сообщениями; доступ к чату только у участников пары «пациент ↔ его врач».
+2. **Дневник показателей пациента** — SpO2, ЧСС, ЧДД, ПСВ (пиковая скорость
+   выдоха), симптомы 0–10 и заметка; автоматическая оценка риска
+   `NORMAL` / `WARNING` / `CRITICAL`.
+3. **Аналитика для пациента** — средние значения, динамика от первого к последнему
+   измерению, зона ПСВ (зелёная/жёлтая/красная), сводка рисков и графики.
+4. **Аналитика для врача** — сводка только по прикреплённым пациентам: последние
+   показатели, тренд, риск, количество необработанных уведомлений.
+5. **Уведомление врача при критичных показателях** — при критичном измерении
+   создаётся алерт для прикреплённого врача; врач может подтвердить его обработку.
+6. **Динамика и предварительный план лечения** — расчёт динамики показателей;
+   ИИ-ассистент предлагает предварительный план по демо-правилам клинических
+   рекомендаций (оценка контроля, зоны ПСВ, ступенчатая терапия). План всегда
+   помечен как `PRELIMINARY`, содержит дисклеймер и требует подтверждения врачом.
+
+## Что подтверждает портфолио
+
+| Навык из резюме | Где подтверждение |
+|---|---|
+| Java 17, REST Assured, JUnit 5, Allure | `api-tests/src/test/java/qa/portfolio/api/` — API-тесты: аутентификация, роли и доступ, запись на приём, показатели, чат, аналитика, алерты, ИИ-план |
+| Mockito, unit-тесты бизнес-логики | `AppointmentServiceTest`, `MeasurementServiceTest`, `AsthmaRiskEvaluatorTest`, `AsthmaDynamicsCalculatorTest`, `TreatmentPlanAdvisorTest` |
+| Selenium WebDriver, Page Object | `api-tests/src/test/java/qa/portfolio/ui/` — UI-тесты формы записи и дашборда «Мобильный доктор — астма» |
+| SQL, PostgreSQL-совместимые проверки | `AsthmaSqlChecksTest`, `SqlChecksTest`, `sql/postgresql/` — схема и проверочные запросы |
+| Postman / Newman | `postman/collections/`, `postman/environments/` — 24 запроса, 47 проверок |
+| Тест-дизайн, чек-листы, баг-репорты | `docs/test-plan.md`, `docs/test-cases.md`, `docs/checklists.md`, `docs/bug-reports/BUG-241.md` |
+| CI/CD | `.github/workflows/tests.yml`, `Jenkinsfile` |
+| Docker | `Dockerfile` (API/SQL/unit-тесты в контейнере Maven) |
 
 ## Скриншоты
 
 Демонстрационная версия приложения (реальный проект нельзя выложить по NDA):
 
-| UI-тесты (Selenium + Page Object) | Postman/Newman: 9 запросов, 17 проверок |
+| UI-тесты (Selenium + Page Object) | Postman/Newman: 24 запроса, 47 проверок |
 |---|---|
 | ![UI-тесты](docs/screenshots/01-ui-tests.png) | ![Newman-отчёт](docs/screenshots/02-newman-report.png) |
 
 **CI GitHub Actions:** зелёный прогон Maven-тестов (API, UI, SQL, Mockito).
 
 ![CI GitHub Actions](docs/screenshots/03-ci-actions.png)
-
-## Что подтверждает портфолио
-
-| Навык из резюме | Где подтверждение |
-|---|---|
-| Java 17, REST Assured, JUnit 5, Allure | `api-tests/src/test/java/qa/portfolio/api/` — API-регрессия: аутентификация, CRUD, валидация, пагинация, идемпотентность, регрессия BUG-241 |
-| Mockito, unit-тесты бизнес-логики | `api-tests/src/test/java/qa/portfolio/service/AppointmentServiceTest.java` + `qa/portfolio/service/` |
-| Selenium WebDriver, Page Object | `api-tests/src/test/java/qa/portfolio/ui/` — UI-тесты локальной демо-формы в headless Chrome |
-| SQL, PostgreSQL-совместимые проверки | `api-tests/src/test/java/qa/portfolio/sql/SqlChecksTest.java` + `sql/postgresql/` |
-| Postman / Newman | `postman/collections/` и `postman/environments/` |
-| Тест-дизайн, чек-листы, баг-репорты | `docs/test-plan.md`, `docs/test-cases.md`, `docs/checklists.md`, `docs/bug-reports/BUG-241.md` |
-| CI/CD | `.github/workflows/tests.yml`, `Jenkinsfile` |
-| Docker | `Dockerfile` (API/SQL/unit-тесты в контейнере Maven) |
 
 ## Структура
 
@@ -44,13 +64,15 @@
 │   └── src/
 │       ├── main/java/qa/portfolio/
 │       │   ├── demo/DemoApiServer.java      # самодостаточный демо-REST API (JDK HttpServer)
-│       │   └── service/                     # AppointmentService и интерфейсы
+│       │   ├── service/                     # AppointmentService, запись на приём
+│       │   └── asthma/                      # риск, динамика, MeasurementService, TreatmentPlanAdvisor
 │       └── test/java/qa/portfolio/
-│           ├── api/                         # REST Assured API-тесты
-│           ├── service/                     # Mockito unit-тесты
+│           ├── api/                         # REST Assured API-тесты (запись, астма, роли)
+│           ├── asthma/                      # unit-тесты логики астма-дневника и ИИ-плана
+│           ├── service/                     # Mockito unit-тесты записи
 │           ├── sql/                         # JDBC/SQL-проверки (H2 PostgreSQL mode)
 │           └── ui/                          # Selenium WebDriver + Page Object
-├── docs/                      # тест-план, тест-кейсы, чек-листы, баг-репорт
+├── docs/                      # тест-план, тест-кейсы, чек-листы, баг-репорт, скриншоты
 ├── postman/                   # коллекция и окружение для Newman
 ├── sql/postgresql/            # схема и проверочные SQL-запросы для PostgreSQL
 ├── .github/workflows/         # CI: mvn test + генерация Allure-результатов
@@ -60,7 +82,7 @@
 
 ## Быстрый запуск
 
-### 1. Все тесты (API + service + SQL + UI)
+### 1. Все тесты (API + unit + SQL + UI)
 
 Нужны JDK 17+, Maven 3.9+ и установленный Google Chrome (для UI-тестов).
 
@@ -69,19 +91,25 @@ cd api-tests
 mvn test
 ```
 
-Локальный прогон: **19 тестов, 0 ошибок** (5 auth API, 6 CRUD/regression API,
-3 Mockito unit, 2 SQL, 3 Selenium UI). Postman/Newman: **9 запросов, 17 проверок,
-0 ошибок**. Результаты Maven — в `api-tests/target/surefire-reports/`,
+Локальный прогон: **52 теста, 0 ошибок**:
+
+- API: 20 тестов (5 auth, 6 записей на приём, 9 «Мобильный доктор — астма»);
+- unit: 19 тестов (3 `AppointmentService` + 16 астма-логики и Mockito);
+- SQL: 5 тестов (2 записи + 3 астма-дневник/алерты);
+- UI: 8 тестов (3 форма записи + 5 астма-дашборд).
+
+Postman/Newman: **24 запроса, 47 проверок, 0 ошибок**.
+Результаты Maven — в `api-tests/target/surefire-reports/`,
 Allure-аннотации (`@Epic`, `@Feature`, `@Story`, `@Severity`) — в тестах.
 
 Только API/service/SQL (без Chrome):
 
 ```bash
 cd api-tests
-mvn -Dtest=AuthApiTest,AppointmentsApiTest,AppointmentServiceTest,SqlChecksTest test
+mvn -Dtest=AuthApiTest,AppointmentsApiTest,AsthmaApiTest,AppointmentServiceTest,MeasurementServiceTest,AsthmaRiskEvaluatorTest,AsthmaDynamicsCalculatorTest,TreatmentPlanAdvisorTest,SqlChecksTest,AsthmaSqlChecksTest test
 ```
 
-### 2. Демо-API для Postman/Newman
+### 2. Демо-API для Postman/Newman и ручной проверки
 
 ```bash
 cd api-tests
@@ -95,7 +123,14 @@ npx newman run postman/collections/QA_Portfolio_Demo_API.postman_collection.json
   -e postman/environments/Local.postman_environment.json
 ```
 
-Демо-пользователь: `qa.patient@example.com` / `DemoPass123!`.
+Демо-аккаунты (пароль у всех `DemoPass123!`):
+
+| Роль | Email | ID | Примечание |
+|---|---|---|---|
+| Пациент | `qa.patient@example.com` | `patient-1` | прикреплён к `doctor-1`, лучший ПСВ 480 л/мин |
+| Врач | `qa.doctor@example.com` | `doctor-1` | пульмонолог, видит только `patient-1` |
+| Пациент 2 | `patient2@example.com` | `patient-2` | прикреплён к `doctor-2` (для проверок доступа) |
+| Врач 2 | `doctor2@example.com` | `doctor-2` | пульмонолог, видит только `patient-2` |
 
 ### 3. Docker (API/SQL/unit без Chrome)
 
@@ -104,42 +139,101 @@ docker build -t qa-automation-portfolio .
 docker run --rm qa-automation-portfolio
 ```
 
+## API «Мобильный доктор — астма»
+
+Аутентификация: `POST /api/auth/login` возвращает Bearer-токен и объект `user`
+с `role` (`PATIENT` / `DOCTOR`), `userId` и `doctorId`. Все защищённые endpoints
+требуют `Authorization: Bearer <token>` и проверяют доступ к пациенту/врачу.
+
+| Метод и путь | Назначение |
+|---|---|
+| `POST /api/auth/login` | Вход пациента или врача, выдача токена и роли |
+| `POST/GET/DELETE /api/appointments...` | Запись на приём (CRUD, валидация, идемпотентность, BUG-241) |
+| `GET /api/chat/messages` | История чата пациента и его врача (врач передаёт `patientId`) |
+| `POST /api/chat/messages` | Отправка сообщения пациентом или врачом |
+| `POST /api/patients/{patientId}/measurements` | Добавление измерения пациентом (только сам пациент) |
+| `GET /api/patients/{patientId}/measurements` | История измерений с фильтрами `from`, `to`, `limit` |
+| `GET /api/patients/{patientId}/analytics` | Аналитика пациента: средние, динамика, риски, зоны ПСВ, серия |
+| `GET /api/doctors/{doctorId}/analytics` | Аналитика врача только по прикреплённым пациентам |
+| `GET /api/doctors/{doctorId}/alerts` | Уведомления врача (`acknowledged=true/false`) |
+| `POST /api/doctors/{doctorId}/alerts/{alertId}/acknowledge` | Подтверждение обработки алерта |
+| `POST /api/patients/{patientId}/treatment-plan/preview` | Динамика + предварительный план ИИ-ассистента |
+
+### Демо-правила оценки риска
+
+Пороговые значения — учебные и не являются медицинской рекомендацией.
+
+| Показатель | `WARNING` | `CRITICAL` |
+|---|---|---|
+| SpO2 | 92–94% | < 92% |
+| ЧСС | 101–120 уд/мин | > 120 уд/мин |
+| ЧДД | 21–24 /мин | > 24 /мин |
+| ПСВ (% от лучшего) | 50–79% | < 50% |
+| Симптомы (0–10) | 4–6 | ≥ 7 |
+
+- **Динамика** считается между первым и последним измерением периода:
+  изменения SpO2, ЧСС, ЧДД, ПСВ, симптомов и тренд
+  `IMPROVING` / `WORSENING` / `STABLE` / `INSUFFICIENT_DATA`.
+- **Алерт врачу** создаётся только при `CRITICAL`; при `WARNING` уведомление
+  не создаётся, но показатели видны в аналитике.
+- **ИИ-план** — детерминированный демо-советник `TreatmentPlanAdvisor`:
+  использует последнее измерение, динамику и пороги риска, выдаёт
+  `status=PRELIMINARY`, `requiresDoctorApproval=true`, дисклеймер, рекомендации,
+  варианты для обсуждения терапии, план мониторинга и «красные флаги».
+
 ## Что именно проверяется
 
 ### REST API (`REST Assured` + `JUnit 5` + `Allure`)
 
-- логин с валидными/невалидными credentials, выдача Bearer-токена;
-- защита endpoint’ов без токена и с неверным токеном;
-- создание записи `POST /api/appointments` (201, `Location`, контракт полей);
-- регрессия **BUG-241**: повторная запись на занятый слот возвращает `409 SLOT_ALREADY_BOOKED`,
-  а не `200` с дублем в БД;
-- валидация обязательных полей и формата `slot` / `email`;
-- пагинация и фильтры `doctorId`, `date`;
-- идемпотентность `Idempotency-Key` (повторный POST не создаёт вторую запись);
-- чтение и удаление записи по ID, 404 на отсутствующую запись.
+- логин пациента/врача, роль, `userId`, `doctorId`; неверные credentials;
+- защита endpoints без токена и разграничение доступа: пациент не видит чужого
+  пациента/врача, врач видит только своих прикреплённых пациентов;
+- запись на приём: создание, `Location`, `BOOKED`, регрессия **BUG-241** (409 на
+  занятый слот), валидация, пагинация, идемпотентность, `GET`/`DELETE`;
+- измерения: диапазоны и обязательные поля, `riskLevel`, `riskReasons`,
+  `peakFlowPercentOfBest`, фильтры `from`/`to`/`limit`;
+- критичное измерение → алерт прикреплённому врачу, предупреждение → без алерта,
+  подтверждение алерта, изоляция алертов между врачами;
+- чат: обмен сообщениями пациент ↔ врач, порядок сообщений, проверки доступа;
+- аналитика пациента: средние, тренд, риск-сводка, зона ПСВ, серия; пустая выборка;
+- аналитика врача: только прикреплённые пациенты, тренды, алерты;
+- ИИ-план: `PRELIMINARY`, `UNCONTROLLED`/`PARTIAL`/`CONTROLLED`, дисклеймер,
+  `requiresDoctorApproval`, 409 `INSUFFICIENT_DATA` без измерений.
 
 ### Unit (`JUnit 5` + `Mockito`)
 
-- свободный слот сохраняется и отправляется уведомление;
-- занятый слот отклоняется без сохранения и уведомления;
-- пустые обязательные поля отлавливаются валидацией до обращения к репозиторию.
+- запись на приём: свободный слот, занятый слот, валидация;
+- `AsthmaRiskEvaluator`: `NORMAL` / `WARNING` / `CRITICAL`, границы SpO2, причины;
+- `AsthmaDynamicsCalculator`: `WORSENING` / `IMPROVING` / `STABLE` / `INSUFFICIENT_DATA`;
+- `TreatmentPlanAdvisor`: срочный план при критичных показателях, step-up при
+  предупреждении и отрицательной динамике, продолжение терапии при контроле,
+  отсутствие данных;
+- `MeasurementService`: валидация, сохранение, уведомление врача только при
+  критичном измерении (Mockito).
 
 ### UI (`Selenium WebDriver` + Page Object)
 
-- позитивный сценарий записи: строка появляется в таблице, показывается успех;
-- дубль слота: ошибка «Слот уже занят», таблица не меняется;
-- пустая форма: ошибка «Заполните все поля».
+- форма записи на приём: успешная запись, дубль слота, пустая форма;
+- дашборд «Мобильный доктор — астма»: добавление измерения, пересчёт аналитики,
+  критичное измерение → уведомление в кабинете врача → подтверждение обработки,
+  отправка сообщения в чат, ИИ-план с дисклеймером, сводка врача по пациенту.
 
 ### SQL
 
-- уникальный индекс `UNIQUE (doctor_id, slot)` не даёт создать дубль записи;
-- выборка активных (`BOOKED`) записей врача за период;
+- уникальный индекс `UNIQUE (doctor_id, slot)` для записей;
+- `CHECK`-ограничения показателей (SpO2, ЧСС, ЧДД, ПСВ, симптомы, риск);
+- `UNIQUE (measurement_id)` и `CHECK (risk_level = 'CRITICAL')` для алертов;
+- выборка необработанных алертов врача и последнего измерения пациента;
 - PostgreSQL-версии схемы и проверочных запросов — в `sql/postgresql/`.
 
 ## Ограничения демо
 
-- Демо-API хранит данные в памяти и не является production-сервисом.
-- SQL-тест использует H2 в режиме PostgreSQL, чтобы запускаться без внешней СУБД;
+- Демо-API хранит данные в памяти и не является production-сервисом;
+  при старте сервера загружаются синтетические примеры для `patient-1`.
+- SQL-тесты используют H2 в режиме PostgreSQL, чтобы запускаться без внешней СУБД;
   PostgreSQL-диалект и примеры запросов лежат в `sql/postgresql/`.
-- UI-тест использует локальную HTML-форму из `src/test/resources/ui/appointments.html`.
+- UI-тесты работают со статической HTML-страницей `appointments.html`
+  (клиентская демонстрация сценариев без реального бэкенда).
+- ИИ-ассистент — это демонстрационные детерминированные правила, без внешних
+  LLM/API-ключей; план не является медицинским назначением и требует проверки врачом.
 - Это учебные примеры, а не выдержки из рабочих проектов.

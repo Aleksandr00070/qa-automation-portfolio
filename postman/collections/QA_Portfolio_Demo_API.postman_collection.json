@@ -2,16 +2,58 @@
   "info": {
     "_postman_id": "b4d6f6c8-6a0e-4c8a-9f2a-qa-portfolio-0001",
     "name": "QA Portfolio — Medical API",
-    "description": "Демонстрационная версия приложения (реальный проект нельзя выложить по NDA): health-check, аутентификация, запись на приём, регрессия BUG-241 и удаление.",
+    "description": "Демонстрационная версия приложения (реальный проект нельзя выложить по NDA): запись на приём, дневник показателей астмы, аналитика, чат, алерты врачу и предварительный план ИИ.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "demoEmail", "value": "qa.patient@example.com" },
-    { "key": "demoPassword", "value": "DemoPass123!" },
-    { "key": "token", "value": "" },
-    { "key": "slot", "value": "" },
-    { "key": "appointmentId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "demoEmail",
+      "value": "qa.patient@example.com"
+    },
+    {
+      "key": "demoPassword",
+      "value": "DemoPass123!"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "slot",
+      "value": ""
+    },
+    {
+      "key": "appointmentId",
+      "value": ""
+    },
+    {
+      "key": "doctorEmail",
+      "value": "qa.doctor@example.com"
+    },
+    {
+      "key": "doctorPassword",
+      "value": "DemoPass123!"
+    },
+    {
+      "key": "doctorToken",
+      "value": ""
+    },
+    {
+      "key": "measurementId",
+      "value": ""
+    },
+    {
+      "key": "criticalMeasurementId",
+      "value": ""
+    },
+    {
+      "key": "criticalAlertId",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -69,7 +111,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -99,7 +144,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -146,8 +194,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -177,7 +231,10 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
           }
@@ -203,8 +260,14 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" },
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -235,7 +298,10 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{baseUrl}}/api/appointments?doctorId=doctor-1&page=1&size=10"
           }
@@ -258,7 +324,10 @@
           "request": {
             "method": "DELETE",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
           }
@@ -284,9 +353,556 @@
           "request": {
             "method": "GET",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{token}}" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
             ],
             "url": "{{baseUrl}}/api/appointments/{{appointmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Asthma Care",
+      "item": [
+        {
+          "name": "Login — doctor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('doctor role', function () {",
+                  "  pm.expect(json.user.role).to.eql('DOCTOR');",
+                  "  pm.expect(json.user.userId).to.eql('doctor-1');",
+                  "});",
+                  "pm.collectionVariables.set('doctorToken', json.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{doctorEmail}}\",\n  \"password\": \"{{doctorPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Chat — patient sends message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('patient message', function () {",
+                  "  pm.expect(json.senderRole).to.eql('PATIENT');",
+                  "  pm.expect(json.patientId).to.eql('patient-1');",
+                  "  pm.expect(json.doctorId).to.eql('doctor-1');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/chat/messages",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Добрый день, беспокоит сухой кашель вечером.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Chat — doctor replies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('doctor message', function () {",
+                  "  pm.expect(json.senderRole).to.eql('DOCTOR');",
+                  "  pm.expect(json.senderId).to.eql('doctor-1');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/chat/messages",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"patient-1\",\n  \"text\": \"Здравствуйте! Заполните дневник показателей, пожалуйста.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Chat — history for doctor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('contains both sides', function () {",
+                  "  pm.expect(json.items.length).to.be.at.least(2);",
+                  "  pm.expect(json.items.some(function (m) {",
+                  "    return m.senderRole === 'PATIENT' && m.text.includes('кашель');",
+                  "  })).to.eql(true);",
+                  "  pm.expect(json.items.some(function (m) {",
+                  "    return m.senderRole === 'DOCTOR';",
+                  "  })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/chat/messages?patientId=patient-1"
+          }
+        },
+        {
+          "name": "Measurements — add normal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('normal risk without alert', function () {",
+                  "  pm.expect(json.riskLevel).to.eql('NORMAL');",
+                  "  pm.expect(json.alertCreated).to.eql(false);",
+                  "});",
+                  "pm.collectionVariables.set('measurementId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/patients/patient-1/measurements",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"measuredAt\": \"2026-12-29T09:30\",\n  \"spo2\": 98,\n  \"heartRate\": 74,\n  \"respiratoryRate\": 16,\n  \"peakFlow\": 460,\n  \"symptomScore\": 1,\n  \"note\": \"Хорошее самочувствие\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Measurements — add critical",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('critical risk with alert', function () {",
+                  "  pm.expect(json.riskLevel).to.eql('CRITICAL');",
+                  "  pm.expect(json.alertCreated).to.eql(true);",
+                  "  pm.expect(json.riskReasons.length).to.be.above(0);",
+                  "});",
+                  "pm.collectionVariables.set('criticalMeasurementId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/patients/patient-1/measurements",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"measuredAt\": \"2026-12-29T10:15\",\n  \"spo2\": 89,\n  \"heartRate\": 128,\n  \"respiratoryRate\": 28,\n  \"peakFlow\": 180,\n  \"symptomScore\": 8,\n  \"note\": \"Одышка, слабость\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Measurements — validation error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('validation error', function () {",
+                  "  pm.expect(pm.response.json().error).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/patients/patient-1/measurements",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"measuredAt\": \"2026-12-29T10:30\",\n  \"spo2\": 150,\n  \"heartRate\": 74,\n  \"respiratoryRate\": 16,\n  \"peakFlow\": 430,\n  \"symptomScore\": 2,\n  \"note\": \"Некорректный SpO2\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Measurements — patient history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('critical measurement present', function () {",
+                  "  pm.expect(json.items.length).to.be.at.least(2);",
+                  "  var id = Number(pm.collectionVariables.get('criticalMeasurementId'));",
+                  "  var item = json.items.find(function (m) { return m.id === id; });",
+                  "  pm.expect(item).to.not.be.undefined;",
+                  "  pm.expect(item.riskLevel).to.eql('CRITICAL');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/patients/patient-1/measurements?limit=50"
+          }
+        },
+        {
+          "name": "Analytics — patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('analytics calculated', function () {",
+                  "  pm.expect(json.measurementsCount).to.be.at.least(2);",
+                  "  pm.expect(json.latest.riskLevel).to.eql('CRITICAL');",
+                  "  pm.expect(json.dynamics.trend).to.eql('WORSENING');",
+                  "  pm.expect(json.peakFlowZone.zone).to.eql('RED');",
+                  "  pm.expect(json.series.length).to.be.at.least(2);",
+                  "  pm.expect(json.riskSummary.critical).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/patients/patient-1/analytics"
+          }
+        },
+        {
+          "name": "Doctor — alerts list",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('critical alert for attached patient', function () {",
+                  "  pm.expect(json.unacknowledged).to.be.at.least(1);",
+                  "  pm.expect(json.items.length).to.be.at.least(1);",
+                  "  pm.expect(json.items[0].riskLevel).to.eql('CRITICAL');",
+                  "  pm.expect(json.items[0].message).to.include('Иван Петров');",
+                  "});",
+                  "pm.collectionVariables.set('criticalAlertId', json.items[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/doctor-1/alerts?acknowledged=false"
+          }
+        },
+        {
+          "name": "Doctor — acknowledge alert",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('acknowledged', function () {",
+                  "  pm.expect(json.acknowledged).to.eql(true);",
+                  "  pm.expect(json.acknowledgedAt).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/doctor-1/alerts/{{criticalAlertId}}/acknowledge"
+          }
+        },
+        {
+          "name": "Doctor — alerts after acknowledgement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "var alertId = Number(pm.collectionVariables.get('criticalAlertId'));",
+                  "pm.test('alert is no longer unacknowledged', function () {",
+                  "  pm.expect(json.items.every(function (a) {",
+                  "    return a.id !== alertId;",
+                  "  })).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/doctor-1/alerts?acknowledged=false"
+          }
+        },
+        {
+          "name": "Doctor — analytics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('attached patient analytics', function () {",
+                  "  pm.expect(json.patientsCount).to.be.at.least(1);",
+                  "  pm.expect(json.totalMeasurements).to.be.at.least(6);",
+                  "  var patient = json.patients.find(function (p) {",
+                  "    return p.patientId === 'patient-1';",
+                  "  });",
+                  "  pm.expect(patient).to.not.be.undefined;",
+                  "  pm.expect(patient.latestRiskLevel).to.eql('CRITICAL');",
+                  "  pm.expect(patient.trend).to.eql('WORSENING');",
+                  "  pm.expect(json.riskSummary.critical).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/doctor-1/analytics"
+          }
+        },
+        {
+          "name": "AI — treatment plan preview",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "var json = pm.response.json();",
+                  "pm.test('preliminary AI plan', function () {",
+                  "  pm.expect(json.dynamics.trend).to.eql('WORSENING');",
+                  "  pm.expect(json.preliminaryPlan.status).to.eql('PRELIMINARY');",
+                  "  pm.expect(json.preliminaryPlan.riskLevel).to.eql('CRITICAL');",
+                  "  pm.expect(json.preliminaryPlan.controlLevel).to.eql('UNCONTROLLED');",
+                  "  pm.expect(json.preliminaryPlan.requiresDoctorApproval).to.eql(true);",
+                  "  pm.expect(json.preliminaryPlan.disclaimer).to.include('не является');",
+                  "  pm.expect(json.preliminaryPlan.recommendedActions.length).to.be.at.least(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{doctorToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/patients/patient-1/treatment-plan/preview"
+          }
+        },
+        {
+          "name": "Access denied — patient cannot read doctor analytics",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test('FORBIDDEN', function () {",
+                  "  pm.expect(pm.response.json().error).to.eql('FORBIDDEN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/doctors/doctor-1/analytics"
           }
         }
       ]

@@ -75,6 +75,8 @@ class AsthmaDashboardUiTest {
                 .isEqualTo("Измерение добавлено");
         assertThat(page.latestStatusText()).contains("Норма");
         assertThat(page.measurementRowsCount()).isEqualTo(5);
+
+        page.openAnalyticsTab();
         assertThat(page.analyticsCountText()).isEqualTo("5");
         assertThat(page.analyticsTrendText()).isEqualTo("Стабильно");
     }
@@ -89,13 +91,16 @@ class AsthmaDashboardUiTest {
         assertThat(page.latestStatusText()).contains("Критично");
 
         page.openDoctorTab();
+        assertThat(page.navAlertBadgeText()).isEqualTo("1");
+        assertThat(page.doctorPatientRiskText()).isEqualTo("Критично");
+        assertThat(page.doctorPatientTrendText()).isEqualTo("Ухудшение");
+
+        page.openDoctorAlertsTab();
         assertThat(page.doctorAlertsCountText()).isEqualTo("1");
         assertThat(page.doctorAlertsText())
                 .contains("Критично")
                 .contains("Иван Петров")
                 .contains("SpO2 89%");
-        assertThat(page.doctorPatientRiskText()).isEqualTo("Критично");
-        assertThat(page.doctorPatientTrendText()).isEqualTo("Ухудшение");
 
         page.acknowledgeFirstAlert().waitAlertsCount("0");
         assertThat(page.doctorAlertsText()).contains("Обработано");
@@ -143,7 +148,49 @@ class AsthmaDashboardUiTest {
         assertThat(page.doctorPatientRiskText()).isEqualTo("Внимание");
         assertThat(page.doctorPatientSpo2Text()).isEqualTo("95%");
         assertThat(page.doctorPatientPefText()).contains("370");
+
+        page.openDoctorAlertsTab();
         assertThat(page.doctorAlertsCountText()).isEqualTo("0");
         assertThat(page.doctorAlertsText()).contains("Критичных уведомлений нет");
+    }
+
+    @Test
+    @Severity(SeverityLevel.CRITICAL)
+    @DisplayName("Нижняя навигация переключает разделы пациента и вкладки врача")
+    void bottomNavigation_switchesPatientAndDoctorSections() {
+        assertThat(page.bottomNavVisible()).isTrue();
+        assertThat(page.activeNavId()).isEqualTo("nav-diary");
+        assertThat(page.isVisible("view-patient-diary")).isTrue();
+
+        page.openAnalyticsTab();
+        assertThat(page.activeNavId()).isEqualTo("nav-analytics");
+        assertThat(page.isVisible("view-patient-analytics")).isTrue();
+        assertThat(page.isVisible("view-patient-diary")).isFalse();
+
+        page.openChatTab();
+        assertThat(page.activeNavId()).isEqualTo("nav-chat");
+        assertThat(page.isVisible("view-patient-chat")).isTrue();
+
+        page.openPlanTab();
+        assertThat(page.activeNavId()).isEqualTo("nav-plan");
+        assertThat(page.isVisible("view-patient-plan")).isTrue();
+
+        page.openAppointmentTab();
+        assertThat(page.activeNavId()).isEqualTo("nav-appointment");
+        assertThat(page.isVisible("view-patient-appointment")).isTrue();
+
+        page.openDoctorTab();
+        assertThat(page.isVisible("doctor-view")).isTrue();
+        assertThat(page.isVisible("patient-nav")).isFalse();
+        assertThat(page.activeNavId()).isEqualTo("nav-doctor-patients");
+        assertThat(page.isVisible("view-doctor-patients")).isTrue();
+
+        page.openDoctorAlertsTab();
+        assertThat(page.activeNavId()).isEqualTo("nav-doctor-alerts");
+        assertThat(page.isVisible("view-doctor-alerts")).isTrue();
+
+        page.openPatientRole();
+        assertThat(page.isVisible("patient-view")).isTrue();
+        assertThat(page.isVisible("doctor-nav")).isFalse();
     }
 }

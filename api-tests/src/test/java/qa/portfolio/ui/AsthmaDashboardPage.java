@@ -9,8 +9,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import java.time.Duration;
 
 /**
- * Page Object демо-экрана «Мобильный доктор — астма»:
- * дневник показателей, аналитика, чат, ИИ-план и кабинет врача.
+ * Page Object мобильного демо-интерфейса «Мобильный доктор — астма»:
+ * дневник показателей, аналитика, чат, ИИ-план, запись и кабинет врача.
  */
 public class AsthmaDashboardPage {
 
@@ -30,6 +30,53 @@ public class AsthmaDashboardPage {
         return this;
     }
 
+    public AsthmaDashboardPage openDiaryTab() {
+        return openView("nav-diary", "view-patient-diary");
+    }
+
+    public AsthmaDashboardPage openAnalyticsTab() {
+        return openView("nav-analytics", "view-patient-analytics");
+    }
+
+    public AsthmaDashboardPage openChatTab() {
+        return openView("nav-chat", "view-patient-chat");
+    }
+
+    public AsthmaDashboardPage openPlanTab() {
+        return openView("nav-plan", "view-patient-plan");
+    }
+
+    public AsthmaDashboardPage openAppointmentTab() {
+        return openView("nav-appointment", "view-patient-appointment");
+    }
+
+    public AsthmaDashboardPage openDoctorTab() {
+        driver.findElement(By.id("tab-doctor")).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("doctor-view")
+        ));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("view-doctor-patients")
+        ));
+        return this;
+    }
+
+    public AsthmaDashboardPage openPatientRole() {
+        driver.findElement(By.id("tab-patient")).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("patient-view")
+        ));
+        return this;
+    }
+
+    public AsthmaDashboardPage openDoctorPatientsTab() {
+        return openView("nav-doctor-patients", "view-doctor-patients");
+    }
+
+    public AsthmaDashboardPage openDoctorAlertsTab() {
+        return openView("nav-doctor-alerts", "view-doctor-alerts");
+    }
+
     public AsthmaDashboardPage addMeasurement(
             String measuredAt,
             String spo2,
@@ -38,6 +85,7 @@ public class AsthmaDashboardPage {
             String peakFlow,
             String symptomScore
     ) {
+        openDiaryTab();
         type(By.id("measured-at"), measuredAt);
         type(By.id("spo2"), spo2);
         type(By.id("heart-rate"), heartRate);
@@ -82,6 +130,7 @@ public class AsthmaDashboardPage {
     }
 
     public AsthmaDashboardPage sendChatMessage(String message) {
+        openChatTab();
         type(By.id("chat-input"), message);
         driver.findElement(By.id("chat-send")).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(
@@ -99,6 +148,7 @@ public class AsthmaDashboardPage {
     }
 
     public AsthmaDashboardPage buildPlan() {
+        openPlanTab();
         driver.findElement(By.id("build-plan")).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.id("plan-result")
@@ -124,14 +174,6 @@ public class AsthmaDashboardPage {
 
     public int planActionsCount() {
         return driver.findElements(By.cssSelector("#plan-actions li")).size();
-    }
-
-    public AsthmaDashboardPage openDoctorTab() {
-        driver.findElement(By.id("tab-doctor")).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.id("doctor-view")
-        ));
-        return this;
     }
 
     public String doctorPatientRiskText() {
@@ -166,6 +208,10 @@ public class AsthmaDashboardPage {
         return text(By.id("doctor-alerts"));
     }
 
+    public String navAlertBadgeText() {
+        return text(By.id("nav-alert-badge"));
+    }
+
     public AsthmaDashboardPage acknowledgeFirstAlert() {
         driver.findElement(By.cssSelector("#doctor-alerts .alert-ack")).click();
         return this;
@@ -174,6 +220,32 @@ public class AsthmaDashboardPage {
     public AsthmaDashboardPage waitAlertsCount(String expected) {
         wait.until(ExpectedConditions.textToBe(
                 By.id("doctor-alerts-count"), expected
+        ));
+        return this;
+    }
+
+    public boolean bottomNavVisible() {
+        return driver.findElement(By.id("bottom-nav")).isDisplayed();
+    }
+
+    public String activeNavId() {
+        WebElement active = driver.findElement(
+                By.cssSelector(".nav-item.active")
+        );
+        return active.getAttribute("id");
+    }
+
+    public boolean isVisible(String elementId) {
+        return driver.findElement(By.id(elementId)).isDisplayed();
+    }
+
+    private AsthmaDashboardPage openView(String navId, String viewId) {
+        WebElement nav = wait.until(
+                ExpectedConditions.elementToBeClickable(By.id(navId))
+        );
+        nav.click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id(viewId)
         ));
         return this;
     }

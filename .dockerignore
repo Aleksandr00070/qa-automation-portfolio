@@ -1,0 +1,5 @@
+.git
+api-tests/target
+api-tests/allure-results
+**/__pycache__
+*.log

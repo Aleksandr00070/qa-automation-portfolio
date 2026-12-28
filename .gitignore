@@ -1,0 +1,20 @@
+# Maven
+api-tests/target/
+*.class
+*.jar
+
+# Allure / Surefire
+allure-results/
+allure-report/
+**/surefire-reports/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS / logs / local
+.DS_Store
+Thumbs.db
+*.log
+.env

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Clinic — запись на приём</title>
+  <style>
+    :root {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1f2937;
+      background: #f3f6fb;
+    }
+    body { margin: 0; padding: 32px 16px; }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e4e9f2;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 36px rgba(34, 54, 96, 0.08);
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    .subtitle { margin: 0 0 22px; color: #64748b; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #475569; }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    button {
+      grid-column: 1 / -1;
+      justify-self: start;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #message { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+    #message.error { background: #fee2e2; color: #991b1b; }
+    #message.success { background: #dcfce7; color: #166534; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    @media (max-width: 640px) { form { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Запись на приём</h1>
+  <p class="subtitle">Демо-форма для UI-тестов портфолио (Selenium WebDriver + Page Object)</p>
+  <form id="appointment-form" novalidate>
+    <label>Врач
+      <select id="doctor">
+        <option value="">Выберите врача</option>
+        <option value="doctor-1">Иванов И.И. — терапевт</option>
+        <option value="doctor-2">Петрова А.С. — кардиолог</option>
+      </select>
+    </label>
+    <label>Дата и время
+      <input id="slot" type="text" placeholder="2026-12-30T10:00">
+    </label>
+    <label>Пациент
+      <input id="patient" type="text" placeholder="ФИО пациента">
+    </label>
+    <label>Email
+      <input id="email" type="text" placeholder="patient@example.com">
+    </label>
+    <button id="book" type="submit">Записаться</button>
+  </form>
+  <p id="message" role="status" hidden></p>
+  <table>
+    <thead>
+      <tr><th>Врач</th><th>Дата и время</th><th>Пациент</th></tr>
+    </thead>
+    <tbody id="appointments"></tbody>
+  </table>
+</main>
+<script>
+  const form = document.getElementById('appointment-form');
+  const message = document.getElementById('message');
+  const rows = [];
+  const doctors = {
+    'doctor-1': 'Иванов И.И. — терапевт',
+    'doctor-2': 'Петрова А.С. — кардиолог'
+  };
+
+  function showMessage(text, isError) {
+    message.hidden = false;
+    message.textContent = text;
+    message.className = isError ? 'error' : 'success';
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const doctor = document.getElementById('doctor').value;
+    const slot = document.getElementById('slot').value.trim();
+    const patient = document.getElementById('patient').value.trim();
+    const email = document.getElementById('email').value.trim();
+
+    if (!doctor || !slot || !patient || !email) {
+      showMessage('Заполните все поля', true);
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(slot)) {
+      showMessage('Укажите дату и время в формате 2026-12-30T10:00', true);
+      return;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      showMessage('Укажите корректный email', true);
+      return;
+    }
+    if (rows.some(function (row) { return row.doctor === doctor && row.slot === slot; })) {
+      showMessage('Слот уже занят', true);
+      return;
+    }
+
+    rows.push({ doctor: doctor, slot: slot, patient: patient, email: email });
+    const tr = document.createElement('tr');
+    const doctorCell = document.createElement('td');
+    doctorCell.textContent = doctors[doctor] || doctor;
+    const slotCell = document.createElement('td');
+    slotCell.textContent = slot;
+    const patientCell = document.createElement('td');
+    patientCell.textContent = patient;
+    tr.append(doctorCell, slotCell, patientCell);
+    document.getElementById('appointments').appendChild(tr);
+
+    showMessage('Запись создана', false);
+    form.reset();
+  });
+</script>
+</body>
+</html>

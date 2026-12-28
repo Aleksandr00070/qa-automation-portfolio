@@ -6,4 +6,4 @@ WORKDIR /workspace
 COPY api-tests api-tests
 WORKDIR /workspace/api-tests
 
-CMD ["mvn", "-B", "test", "-Dtest=AuthApiTest,AppointmentsApiTest,AppointmentServiceTest,SqlChecksTest"]
+CMD ["mvn", "-B", "test", "-Dtest=AuthApiTest,AppointmentsApiTest,AsthmaApiTest,AppointmentServiceTest,MeasurementServiceTest,AsthmaRiskEvaluatorTest,AsthmaDynamicsCalculatorTest,TreatmentPlanAdvisorTest,SqlChecksTest,AsthmaSqlChecksTest"]

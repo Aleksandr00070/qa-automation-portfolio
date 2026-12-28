@@ -436,12 +436,15 @@ class AsthmaApiTest {
                 .get("/api/doctors/doctor-1/analytics")
                 .then()
                 .statusCode(200)
-                .body("patientsCount", equalTo(1))
+                .body("patientsCount", equalTo(2))
                 .body("totalMeasurements", equalTo(1))
-                .body("patients", hasSize(1))
+                .body("patients", hasSize(2))
                 .body("patients[0].patientId", equalTo("patient-1"))
                 .body("patients[0].latestRiskLevel", equalTo("NORMAL"))
                 .body("patients[0].unacknowledgedAlerts", equalTo(0))
+                .body("patients[1].patientId", equalTo("patient-3"))
+                .body("patients[1].fullName", equalTo("Ольга Кузнецова"))
+                .body("patients[1].latestRiskLevel", equalTo("NO_DATA"))
                 .body("alerts.unacknowledged", equalTo(0));
 
         given()

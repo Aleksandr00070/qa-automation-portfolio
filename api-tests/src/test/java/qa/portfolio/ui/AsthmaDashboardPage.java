@@ -16,18 +16,76 @@ public class AsthmaDashboardPage {
 
     private final WebDriver driver;
     private final WebDriverWait wait;
+    private String baseUrl;
 
     public AsthmaDashboardPage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
+    public AsthmaDashboardPage openLogin(String baseUrl) {
+        this.baseUrl = baseUrl;
+        driver.get(baseUrl + "?reset=1");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("login-form")
+        ));
+        return this;
+    }
+
+    public AsthmaDashboardPage loginWith(String email, String password) {
+        type(By.id("login-email"), email);
+        type(By.id("login-password"), password);
+        driver.findElement(By.id("login-submit")).click();
+        return this;
+    }
+
+    public AsthmaDashboardPage loginPatient() {
+        loginWith("qa.patient@example.com", "DemoPass123!");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("patient-view")
+        ));
+        return this;
+    }
+
+    public AsthmaDashboardPage loginDoctor() {
+        loginWith("qa.doctor@example.com", "DemoPass123!");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("doctor-view")
+        ));
+        return this;
+    }
+
+    public AsthmaDashboardPage logout() {
+        driver.findElement(By.id("logout-button")).click();
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("login-form")
+        ));
+        return this;
+    }
+
     public AsthmaDashboardPage open(String baseUrl) {
-        driver.get(baseUrl);
+        openLogin(baseUrl);
+        loginPatient();
         wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.id("add-measurement")
         ));
         return this;
+    }
+
+    public String loginErrorMessage() {
+        return text(By.id("login-error"));
+    }
+
+    public String roleLabelText() {
+        return text(By.id("role-label"));
+    }
+
+    public boolean isLoginVisible() {
+        return driver.findElement(By.id("login-form")).isDisplayed();
+    }
+
+    public boolean isVisible(String elementId) {
+        return driver.findElement(By.id(elementId)).isDisplayed();
     }
 
     public AsthmaDashboardPage addMeasurement(
@@ -127,10 +185,8 @@ public class AsthmaDashboardPage {
     }
 
     public AsthmaDashboardPage openDoctorTab() {
-        driver.findElement(By.id("tab-doctor")).click();
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.id("doctor-view")
-        ));
+        logout();
+        loginDoctor();
         return this;
     }
 
@@ -156,6 +212,19 @@ public class AsthmaDashboardPage {
 
     public String doctorPatientPefText() {
         return text(By.id("doctor-patient-pef"));
+    }
+
+    public String doctorPatientNameText() {
+        return text(By.id("doctor-patient-name"));
+    }
+
+    public String doctorPatientsText() {
+        return text(By.id("doctor-patients"));
+    }
+
+    public AsthmaDashboardPage selectDoctorPatient(String cardId) {
+        driver.findElement(By.id(cardId)).click();
+        return this;
     }
 
     public String doctorAlertsCountText() {

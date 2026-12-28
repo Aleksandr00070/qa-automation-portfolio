@@ -42,9 +42,16 @@ P1 — критично для основного сценария, P2 — ва�
 | UI-05 | Добавить критичное измерение и открыть кабинет врача | P1 | статус «Критично», алерт врачу, подтверждение обработки уменьшает счётчик до 0 | `AsthmaDashboardUiTest.criticalMeasurement_createsDoctorAlertAndAcknowledges` |
 | UI-06 | Отправить сообщение в чат | P1 | сообщение появляется в чате, статус «Отправлено» | `AsthmaDashboardUiTest.sendChatMessage_appendsMessageAndShowsStatus` |
 | UI-07 | Сформировать ИИ-план при критичном измерении | P1 | план предварительный, «Неконтролируемая», есть рекомендации и дисклеймер | `AsthmaDashboardUiTest.buildAiPlan_forCriticalMeasurement_showsPreliminaryPlan` |
-| UI-08 | Открыть кабинет врача без критичных событий | P1 | сводка пациента: 4 измерения, средний SpO2 95.8%, тренд «Ухудшение», алертов 0 | `AsthmaDashboardUiTest.doctorAnalytics_showsAttachedPatientSummary` |
+| UI-08 | Открыть кабинет врача без критичных событий | P1 | два прикреплённых пациента (Иван Петров и Ольга Кузнецова), переключение пациента, средний SpO2 95.8%, тренд «Ухудшение», алертов 0 | `AsthmaDashboardUiTest.doctorAnalytics_showsAttachedPatientSummary` |
 | UI-09 | Нижняя панель навигации в мобильной версии `/mobile`: вкладки пациента и врача | P1 | активная вкладка и соответствующий раздел меняются; у врача — «Пациенты»/«Уведомления» | `MobileAppUiTest.bottomNavigation_switchesPatientAndDoctorSections` |
-| UI-10 | Критичное измерение в мобильной версии → бейдж и алерт врачу | P1 | статус «Критично», бейдж «1», алерт в «Уведомлениях», подтверждение обработки | `MobileAppUiTest.criticalMeasurement_showsBadgeAndAlert` |
+| UI-10 | Критичное измерение в мобильной версии → бейдж и алерт врачу | P1 | статус «Критично», бейдж «1», алерт в «Уведомлениях», подтверждение обработки; в кабинете два пациента и переключение на Ольгу Кузнецову | `MobileAppUiTest.criticalMeasurement_showsBadgeAndAlert` |
+| UI-11 | Вход с пустыми email и паролем | P1 | ошибка «Введите email и пароль», форма входа остаётся | `AuthUiTest.login_withEmptyFields_showsValidationError` |
+| UI-12 | Вход с неверным паролем | P1 | ошибка «Неверный email или пароль», интерфейс не открывается | `AuthUiTest.login_withWrongPassword_showsError` |
+| UI-13 | Вход пациента (веб) | P1 | открывается интерфейс пациента, подпись «Пациент»; выход возвращает форму входа | `AuthUiTest.login_asPatient_opensPatientInterface` |
+| UI-14 | Вход врача (веб) | P1 | открывается кабинет врача, подпись «Врач», два пациента | `AuthUiTest.login_asDoctor_opensDoctorInterface` |
+| UI-15 | Неверный пароль в мобильной версии | P1 | ошибка «Неверный email или пароль» | `MobileAuthUiTest.mobileLogin_withWrongPassword_showsError` |
+| UI-16 | Вход пациента (мобильная версия) | P1 | подпись «Пациент», нижняя панель пациента, вкладка «Дневник» | `MobileAuthUiTest.mobileLogin_asPatient_opensPatientTab` |
+| UI-17 | Вход врача (мобильная версия) | P1 | подпись «Врач», навигация врача, два прикреплённых пациента | `MobileAuthUiTest.mobileLogin_asDoctor_opensDoctorTab` |
 
 ## База данных
 

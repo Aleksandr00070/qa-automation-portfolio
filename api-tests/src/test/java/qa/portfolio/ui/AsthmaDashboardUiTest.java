@@ -135,7 +135,9 @@ class AsthmaDashboardUiTest {
     @Severity(SeverityLevel.CRITICAL)
     @DisplayName("Кабинет врача показывает аналитику пациента и отсутствие алертов")
     void doctorAnalytics_showsAttachedPatientSummary() {
+        assertThat(page.roleLabelText()).isEqualTo("Пациент");
         page.openDoctorTab();
+        assertThat(page.roleLabelText()).isEqualTo("Врач");
 
         assertThat(page.doctorPatientCountText()).isEqualTo("4");
         assertThat(page.doctorAvgSpo2Text()).isEqualTo("95.8%");
@@ -143,6 +145,19 @@ class AsthmaDashboardUiTest {
         assertThat(page.doctorPatientRiskText()).isEqualTo("Внимание");
         assertThat(page.doctorPatientSpo2Text()).isEqualTo("95%");
         assertThat(page.doctorPatientPefText()).contains("370");
+        assertThat(page.doctorPatientsText())
+                .contains("Иван Петров")
+                .contains("Ольга Кузнецова");
+
+        page.selectDoctorPatient("doctor-patient-3");
+        assertThat(page.doctorPatientNameText()).isEqualTo("Ольга Кузнецова");
+        assertThat(page.doctorPatientCountText()).isEqualTo("3");
+        assertThat(page.doctorPatientRiskText()).isEqualTo("Норма");
+        assertThat(page.doctorPatientTrendText()).isEqualTo("Стабильно");
+
+        page.selectDoctorPatient("doctor-patient-1");
+        assertThat(page.doctorPatientNameText()).isEqualTo("Иван Петров");
+
         assertThat(page.doctorAlertsCountText()).isEqualTo("0");
         assertThat(page.doctorAlertsText()).contains("Критичных уведомлений нет");
     }

@@ -67,6 +67,7 @@ class MobileAppUiTest {
     @Severity(SeverityLevel.CRITICAL)
     @DisplayName("Нижняя навигация переключает разделы пациента и вкладки врача")
     void bottomNavigation_switchesPatientAndDoctorSections() {
+        assertThat(page.roleLabelText()).isEqualTo("Пациент");
         assertThat(page.bottomNavVisible()).isTrue();
         assertThat(page.activeNavId()).isEqualTo("nav-diary");
         assertThat(page.isVisible("view-patient-diary")).isTrue();
@@ -89,6 +90,7 @@ class MobileAppUiTest {
         assertThat(page.isVisible("view-patient-appointment")).isTrue();
 
         page.openDoctorTab();
+        assertThat(page.roleLabelText()).isEqualTo("Врач");
         assertThat(page.isVisible("doctor-view")).isTrue();
         assertThat(page.isVisible("patient-nav")).isFalse();
         assertThat(page.activeNavId()).isEqualTo("nav-doctor-patients");
@@ -99,6 +101,7 @@ class MobileAppUiTest {
         assertThat(page.isVisible("view-doctor-alerts")).isTrue();
 
         page.openPatientRole();
+        assertThat(page.roleLabelText()).isEqualTo("Пациент");
         assertThat(page.isVisible("patient-view")).isTrue();
         assertThat(page.isVisible("doctor-nav")).isFalse();
     }
@@ -122,5 +125,14 @@ class MobileAppUiTest {
 
         page.acknowledgeFirstAlert().waitAlertsCount("0");
         assertThat(page.doctorAlertsText()).contains("Обработано");
+
+        page.openDoctorPatientsTab();
+        assertThat(page.doctorPatientsText())
+                .contains("Иван Петров")
+                .contains("Ольга Кузнецова");
+        page.selectDoctorPatient("doctor-patient-3");
+        assertThat(page.doctorPatientNameText()).isEqualTo("Ольга Кузнецова");
+        assertThat(page.doctorPatientCountText()).isEqualTo("3");
+        assertThat(page.doctorPatientRiskText()).isEqualTo("Норма");
     }
 }

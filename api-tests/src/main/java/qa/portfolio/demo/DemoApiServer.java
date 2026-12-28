@@ -50,6 +50,7 @@ public final class DemoApiServer implements AutoCloseable {
     public static final String DEMO_DOCTOR_EMAIL = "qa.doctor@example.com";
     public static final String DEMO_PATIENT_2_EMAIL = "patient2@example.com";
     public static final String DEMO_DOCTOR_2_EMAIL = "doctor2@example.com";
+    public static final String DEMO_PATIENT_3_EMAIL = "patient3@example.com";
 
     private static final String JSON = "application/json; charset=utf-8";
 
@@ -89,6 +90,10 @@ public final class DemoApiServer implements AutoCloseable {
         patients.put("patient-2", new PatientProfile(
                 "patient-2", "Мария Иванова", DEMO_PATIENT_2_EMAIL, "doctor-2",
                 420, "ИГКС + ДДБА"
+        ));
+        patients.put("patient-3", new PatientProfile(
+                "patient-3", "Ольга Кузнецова", DEMO_PATIENT_3_EMAIL, "doctor-1",
+                430, "ИГКС"
         ));
         doctors.put("doctor-1", new DoctorProfile(
                 "doctor-1", "Иванов И.И.", DEMO_DOCTOR_EMAIL, "Пульмонолог"
@@ -228,6 +233,27 @@ public final class DemoApiServer implements AutoCloseable {
                 measurementSequence.incrementAndGet(), patients.get("patient-2"),
                 new MeasurementRequest(
                         "2026-12-28T09:00", 97, 76, 16, 400, 1,
+                        "Показатели в норме"
+                )
+        );
+        measurementService.record(
+                measurementSequence.incrementAndGet(), patients.get("patient-3"),
+                new MeasurementRequest(
+                        "2026-12-24T08:10", 97, 76, 16, 400, 1,
+                        "Показатели в норме"
+                )
+        );
+        measurementService.record(
+                measurementSequence.incrementAndGet(), patients.get("patient-3"),
+                new MeasurementRequest(
+                        "2026-12-27T08:15", 97, 74, 16, 410, 1,
+                        "Показатели в норме"
+                )
+        );
+        measurementService.record(
+                measurementSequence.incrementAndGet(), patients.get("patient-3"),
+                new MeasurementRequest(
+                        "2026-12-29T08:05", 97, 75, 15, 415, 1,
                         "Показатели в норме"
                 )
         );

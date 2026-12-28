@@ -23,7 +23,13 @@ public class AppointmentPage {
     }
 
     public AppointmentPage open(String baseUrl) {
-        driver.get(baseUrl);
+        driver.get(baseUrl + "?reset=1");
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.id("login-form")
+        ));
+        type(By.id("login-email"), "qa.patient@example.com");
+        type(By.id("login-password"), "DemoPass123!");
+        driver.findElement(By.id("login-submit")).click();
         wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("book")));
         return this;
     }

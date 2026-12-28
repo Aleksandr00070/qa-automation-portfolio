@@ -55,25 +55,57 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 36px; height: 36px; flex: 0 0 36px; border-radius: 12px;
-      background: linear-gradient(135deg, #2563eb, #0d9488);
-      color: #fff; font-weight: 700; font-size: 21px;
+      width: 38px; height: 38px; flex: 0 0 38px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 14px rgba(37, 99, 235, .28);
     }
+    .logo svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 12px rgba(37, 99, 235, .24)); }
     h1 { margin: 0; font-size: 15px; line-height: 1.2; }
     .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 9.5px; line-height: 1.25; }
-    .role-switch {
-      flex-shrink: 0;
-      display: flex; gap: 3px; padding: 3px;
-      background: #e5edf9; border-radius: 10px;
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .role-label {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; white-space: nowrap;
     }
-    .tab {
-      border: 0; background: transparent; padding: 6px 9px;
-      border-radius: 8px; font-weight: 600; color: #475569;
-      cursor: pointer; font-size: 11px;
+    .role-label::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor; display: inline-block;
     }
-    .tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(15, 23, 42, .1); }
+    .role-label.patient { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .role-label.doctor { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .logout-btn {
+      width: 32px; height: 32px; border-radius: 10px;
+      border: 1px solid #e2e8f0; background: #fff; color: #475569;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
+    }
+    .logout-btn svg { width: 15px; height: 15px; }
+    .login-screen {
+      min-height: 100vh; padding: 20px 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: #f3f6fb;
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: #fff;
+      border: 1px solid var(--border); border-radius: 22px; padding: 22px;
+      box-shadow: 0 16px 42px rgba(34, 54, 96, .12);
+    }
+    .login-brand { display: flex; align-items: center; gap: 11px; margin-bottom: 18px; }
+    .login-brand .logo { width: 46px; height: 46px; flex-basis: 46px; }
+    .login-brand h1 { font-size: 18px; }
+    .login-card h2 { margin: 0 0 6px; font-size: 18px; }
+    .login-card form { margin-top: 12px; }
+    .login-card .primary { width: 100%; justify-self: stretch; padding: 11px 14px; font-size: 13.5px; }
+    #login-error {
+      margin: 12px 0 0; padding: 10px 12px; border-radius: 10px;
+      background: var(--critical-bg); color: var(--critical); font-size: 12.5px;
+    }
+    .demo-hint {
+      margin-top: 15px; padding: 10px 12px; border-radius: 12px;
+      background: #f8fafc; border: 1px dashed #cbd5e1; color: #64748b;
+      font-size: 11px; line-height: 1.55; display: flex; flex-direction: column; gap: 2px;
+    }
+    .demo-hint strong { color: #334155; font-size: 11.5px; }
     .app-content {
       flex: 1;
       overflow-y: auto;
@@ -173,21 +205,72 @@
     }
     .charts polyline { fill: none; stroke: #2563eb; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
     .charts circle { fill: #2563eb; }
-    .chat-messages {
-      display: flex; flex-direction: column; gap: 8px;
-      max-height: 310px; overflow-y: auto; margin-bottom: 12px;
-      padding: 3px 1px;
+    .chat-header {
+      display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 12px; margin-bottom: 9px;
     }
-    .chat-message { display: flex; }
+    .chat-avatar {
+      width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      color: #fff; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chat-peer { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .chat-peer strong { font-size: 12.5px; }
+    .chat-online { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #64748b; }
+    .chat-online i { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .chat-messages {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 335px; overflow-y: auto; margin-bottom: 9px;
+      padding: 9px; background: #f8fafc;
+      border: 1px solid #eef2f7; border-radius: 14px;
+    }
+    .chat-day {
+      align-self: center; padding: 2px 8px; border-radius: 999px;
+      background: #fff; border: 1px solid #e2e8f0;
+      color: #64748b; font-size: 9.5px; font-weight: 600;
+    }
+    .chat-message { display: flex; align-items: flex-end; }
     .chat-message.from-patient { justify-content: flex-end; }
     .chat-bubble {
-      max-width: 88%; padding: 9px 11px; border-radius: 13px;
-      background: #eef2ff; font-size: 12.5px; line-height: 1.4;
+      max-width: 82%; padding: 7px 10px 5px;
+      border-radius: 13px 13px 13px 4px;
+      background: #fff; border: 1px solid #e2e8f0;
+      color: #1f2937; font-size: 12px; line-height: 1.4;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
     }
-    .chat-message.from-patient .chat-bubble { background: #dcfce7; }
-    .chat-author { display: block; font-size: 10px; font-weight: 700; color: #475569; margin-bottom: 2px; }
-    .chat-time { display: block; margin-top: 4px; font-size: 9.5px; color: var(--muted); }
-    .chat-form { grid-template-columns: 1fr auto; align-items: end; }
+    .chat-bubble p { margin: 0; white-space: pre-wrap; }
+    .chat-message.from-patient .chat-bubble {
+      background: #1d4ed8; border-color: #1d4ed8; color: #fff;
+      border-radius: 13px 13px 4px 13px;
+    }
+    .chat-time { display: block; margin-top: 3px; font-size: 9px; color: #94a3b8; text-align: right; }
+    .chat-message.from-patient .chat-time { color: rgba(255, 255, 255, .75); }
+    .chat-ticks { margin-left: 2px; }
+    .chat-composer { display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: center; }
+    .chat-composer input { border-radius: 999px; padding: 9px 12px; background: #f8fafc; }
+    .chat-send-btn {
+      width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%;
+      border: 0; background: #1d4ed8; color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chat-send-btn svg { width: 17px; height: 17px; }
+    .patient-list { display: grid; gap: 7px; margin-bottom: 12px; }
+    .patient-card {
+      display: flex; align-items: center; gap: 9px; width: 100%;
+      padding: 8px 9px; border: 1px solid #e2e8f0; border-radius: 12px;
+      background: #fff; cursor: pointer; text-align: left;
+    }
+    .patient-card.active { border-color: #93c5fd; background: #eff6ff; box-shadow: 0 0 0 1px #bfdbfe inset; }
+    .patient-avatar {
+      width: 31px; height: 31px; flex: 0 0 31px; border-radius: 50%;
+      background: #e0ecff; color: #1e40af; font-size: 10.5px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .patient-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+    .patient-meta strong { font-size: 12.5px; color: #1f2937; }
+    .patient-meta small { font-size: 10.5px; color: #64748b; }
     #plan-result, #doctor-plan-output {
       margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;
     }
@@ -269,19 +352,79 @@
   </style>
 </head>
 <body>
-<div class="phone-stage">
+<section id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40">
+          <defs>
+            <linearGradient id="mLogoGradLogin" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0ea5e9"/>
+              <stop offset="0.55" stop-color="#2563eb"/>
+              <stop offset="1" stop-color="#0d9488"/>
+            </linearGradient>
+          </defs>
+          <rect width="40" height="40" rx="12" fill="url(#mLogoGradLogin)"/>
+          <path d="M20 8.5v7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M19.2 15.2c-2.6-.7-4.8.5-5.9 2.8l-2.1 4.3c-1 2.1-.2 4.6 1.9 5.6 2.1 1 4.6.2 5.6-1.9l1.1-2.3c.3-.7.4-1.4.4-2.2v-5.3c0-.5-.4-.9-1-1Z" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M20.8 15.2c2.6-.7 4.8.5 5.9 2.8l2.1 4.3c1 2.1.2 4.6-1.9 5.6-2.1 1-4.6.2-5.6-1.9l-1.1-2.3c-.3-.7-.4-1.4-.4-2.2v-5.3c0-.5.4-.9 1-1Z" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Мобильный доктор</h1>
+        <p class="subtitle">Астма · демо-версия (NDA)</p>
+      </div>
+    </div>
+    <h2>Вход в приложение</h2>
+    <p class="hint">Войдите как пациент или врач, чтобы открыть свой интерфейс.</p>
+    <form id="login-form" novalidate>
+      <label>Email
+        <input id="login-email" type="email" placeholder="name@example.com" autocomplete="username">
+      </label>
+      <label>Пароль
+        <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
+      </label>
+      <button id="login-submit" type="submit" class="primary">Войти</button>
+    </form>
+    <p id="login-error" role="alert" hidden></p>
+    <div class="demo-hint">
+      <strong>Демо-доступ</strong>
+      <span>Пациент: qa.patient@example.com</span>
+      <span>Врач: qa.doctor@example.com</span>
+      <span>Пароль: DemoPass123!</span>
+    </div>
+  </div>
+</section>
+
+<div class="phone-stage" id="app-screen" hidden>
   <div class="app-shell" id="app-shell">
     <header class="app-header">
       <div class="brand">
-        <div class="logo">+</div>
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <defs>
+              <linearGradient id="mLogoGradHeader" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0ea5e9"/>
+                <stop offset="0.55" stop-color="#2563eb"/>
+                <stop offset="1" stop-color="#0d9488"/>
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="12" fill="url(#mLogoGradHeader)"/>
+            <path d="M20 8.5v7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M19.2 15.2c-2.6-.7-4.8.5-5.9 2.8l-2.1 4.3c-1 2.1-.2 4.6 1.9 5.6 2.1 1 4.6.2 5.6-1.9l1.1-2.3c.3-.7.4-1.4.4-2.2v-5.3c0-.5-.4-.9-1-1Z" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M20.8 15.2c2.6-.7 4.8.5 5.9 2.8l2.1 4.3c1 2.1.2 4.6-1.9 5.6-2.1 1-4.6.2-5.6-1.9l-1.1-2.3c-.3-.7-.4-1.4-.4-2.2v-5.3c0-.5.4-.9 1-1Z" fill="rgba(255,255,255,.2)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </div>
         <div>
           <h1>Мобильный доктор</h1>
           <p class="subtitle">Астма · демо-версия (NDA)</p>
         </div>
       </div>
-      <div class="role-switch" role="tablist" aria-label="Роль">
-        <button id="tab-patient" class="tab active" type="button">Пациент</button>
-        <button id="tab-doctor" class="tab" type="button">Врач</button>
+      <div class="header-actions">
+        <span id="role-label" class="role-label patient">Пациент</span>
+        <button id="logout-button" class="logout-btn" type="button" aria-label="Выйти" title="Выйти">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"/></svg>
+        </button>
       </div>
     </header>
 
@@ -368,10 +511,19 @@
         <section id="view-patient-chat" class="app-view" hidden>
           <div class="card" id="chat-card">
             <h2>Чат с врачом</h2>
+            <div class="chat-header">
+              <div class="chat-avatar">ИИ</div>
+              <div class="chat-peer">
+                <strong>Иванов И.И.</strong>
+                <span class="chat-online"><i></i> онлайн · пульмонолог</span>
+              </div>
+            </div>
             <div id="chat-messages" class="chat-messages"></div>
-            <form id="chat-form" class="chat-form" novalidate>
-              <input id="chat-input" type="text" placeholder="Написать врачу...">
-              <button id="chat-send" type="submit" class="primary">Отправить</button>
+            <form id="chat-form" class="chat-composer" novalidate>
+              <input id="chat-input" type="text" placeholder="Сообщение врачу..." autocomplete="off">
+              <button id="chat-send" type="submit" class="chat-send-btn" aria-label="Отправить сообщение">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg>
+              </button>
             </form>
             <p id="chat-status" role="status" hidden></p>
           </div>
@@ -441,8 +593,26 @@
           <div class="card">
             <h2>Кабинет врача — Иванов И.И.</h2>
             <p class="hint">Аналитика по прикреплённым пациентам и уведомления о критичных показателях.</p>
+            <div class="patient-list" id="doctor-patients">
+              <button class="patient-card active" id="doctor-patient-1" type="button" data-patient="patient-1">
+                <span class="patient-avatar">ИП</span>
+                <span class="patient-meta">
+                  <strong>Иван Петров</strong>
+                  <small id="doctor-patient-1-summary">4 измерения · Внимание</small>
+                </span>
+                <span class="pill warning" id="doctor-patient-1-risk">Внимание</span>
+              </button>
+              <button class="patient-card" id="doctor-patient-3" type="button" data-patient="patient-3">
+                <span class="patient-avatar">ОК</span>
+                <span class="patient-meta">
+                  <strong>Ольга Кузнецова</strong>
+                  <small>3 измерения · Норма</small>
+                </span>
+                <span class="pill normal">Норма</span>
+              </button>
+            </div>
             <div class="metrics-grid">
-              <div class="metric"><span>Пациент</span><strong>Иван Петров</strong></div>
+              <div class="metric"><span>Пациент</span><strong id="doctor-patient-name">Иван Петров</strong></div>
               <div class="metric"><span>Измерений</span><strong id="doctor-patient-count">0</strong></div>
               <div class="metric"><span>Средний SpO2</span><strong id="doctor-avg-spo2">—</strong></div>
               <div class="metric"><span>Динамика</span><strong id="doctor-patient-trend">—</strong></div>
@@ -524,6 +694,23 @@
     STABLE: 'Стабильно',
     INSUFFICIENT_DATA: 'Мало данных'
   };
+  const SECOND_PATIENT = {
+    id: 'patient-3',
+    name: 'Ольга Кузнецова',
+    personalBestPeakFlow: 430,
+    measurements: [
+      { id: 101, measuredAt: '2026-12-24T08:10', spo2: 97, heartRate: 76, respiratoryRate: 16, peakFlow: 400, symptomScore: 1, note: '' },
+      { id: 102, measuredAt: '2026-12-27T08:15', spo2: 97, heartRate: 74, respiratoryRate: 16, peakFlow: 410, symptomScore: 1, note: '' },
+      { id: 103, measuredAt: '2026-12-29T08:05', spo2: 97, heartRate: 75, respiratoryRate: 15, peakFlow: 415, symptomScore: 1, note: '' }
+    ]
+  };
+  let selectedDoctorPatientId = 'patient-1';
+  const DEMO_ACCOUNTS = {
+    patient: { email: 'qa.patient@example.com', password: 'DemoPass123!' },
+    doctor: { email: 'qa.doctor@example.com', password: 'DemoPass123!' }
+  };
+  const STORAGE_KEY = 'mobile-doctor-asthma-demo-state-v1';
+  const AUTH_KEY = 'mobile-doctor-asthma-demo-auth-v1';
   const PATIENT_VIEWS = [
     'view-patient-diary', 'view-patient-analytics', 'view-patient-chat',
     'view-patient-plan', 'view-patient-appointment'
@@ -541,8 +728,8 @@
     return node;
   }
 
-  function assessMeasurement(m) {
-    const pefPct = round1(m.peakFlow * 100 / PATIENT.personalBestPeakFlow);
+  function assessMeasurement(m, personalBest = PATIENT.personalBestPeakFlow) {
+    const pefPct = round1(m.peakFlow * 100 / personalBest);
     const critical = [];
     const warning = [];
     if (m.spo2 < 92) critical.push('SpO2 ' + m.spo2 + '% ниже 92%');
@@ -715,19 +902,106 @@
     renderChart('pef', sorted.map(m => m.peakFlow), 100, PATIENT.personalBestPeakFlow + 40);
   }
 
+  const MONTHS_RU = [
+    'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+    'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+  ];
+  function chatDayLabel(value) {
+    if (!value || value === 'сейчас') return 'Сегодня';
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return 'Сегодня';
+    return Number(match[3]) + ' ' + MONTHS_RU[Number(match[2]) - 1];
+  }
+  function formatChatTime(value) {
+    if (!value) return '';
+    if (value === 'сейчас') {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, '0') + ':' +
+        String(now.getMinutes()).padStart(2, '0');
+    }
+    const match = value.match(/T(\d{2}:\d{2})/);
+    return match ? match[1] : value;
+  }
   function renderChat() {
     const container = byId('chat-messages');
     container.innerHTML = '';
+    let lastDay = '';
     state.chat.forEach(message => {
-      const wrapper = el('div', 'chat-message ' + (message.sender === 'PATIENT' ? 'from-patient' : 'from-doctor'));
+      const day = chatDayLabel(message.at);
+      if (day !== lastDay) {
+        container.appendChild(el('div', 'chat-day', day));
+        lastDay = day;
+      }
+      const isPatient = message.sender === 'PATIENT';
+      const wrapper = el('div', 'chat-message ' + (isPatient ? 'from-patient' : 'from-doctor'));
       const bubble = el('div', 'chat-bubble');
-      bubble.appendChild(el('span', 'chat-author', message.sender === 'PATIENT' ? 'Вы' : 'Врач · Иванов И.И.'));
       bubble.appendChild(el('p', '', message.text));
-      bubble.appendChild(el('span', 'chat-time', message.at));
+      const time = el('span', 'chat-time', formatChatTime(message.at));
+      if (isPatient) {
+        time.appendChild(el('span', 'chat-ticks', ' ✓✓'));
+      }
+      bubble.appendChild(time);
       wrapper.appendChild(bubble);
       container.appendChild(wrapper);
     });
     container.scrollTop = container.scrollHeight;
+  }
+
+  function saveState() {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+        measurements: state.measurements,
+        chat: state.chat,
+        alerts: state.alerts,
+        nextMeasurementId: state.nextMeasurementId,
+        nextAlertId: state.nextAlertId,
+        nextChatId: state.nextChatId
+      }));
+    } catch (e) {
+      // демо-режим работает и без sessionStorage
+    }
+  }
+
+  function loadState() {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.measurements)) return false;
+      state.measurements = saved.measurements;
+      state.chat = Array.isArray(saved.chat) ? saved.chat : [];
+      state.alerts = Array.isArray(saved.alerts) ? saved.alerts : [];
+      state.nextMeasurementId = saved.nextMeasurementId || 5;
+      state.nextAlertId = saved.nextAlertId || 1;
+      state.nextChatId = saved.nextChatId || 3;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearState() {
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  function saveAuth(role) {
+    try { sessionStorage.setItem(AUTH_KEY, JSON.stringify({ role })); } catch (e) {}
+  }
+
+  function loadAuth() {
+    try {
+      const raw = sessionStorage.getItem(AUTH_KEY);
+      if (!raw) return null;
+      const saved = JSON.parse(raw);
+      return saved && (saved.role === 'patient' || saved.role === 'doctor')
+        ? saved.role : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearAuth() {
+    try { sessionStorage.removeItem(AUTH_KEY); } catch (e) {}
   }
 
   function acknowledgeAlert(id) {
@@ -735,6 +1009,7 @@
     if (alert) alert.acknowledged = true;
     renderAlerts();
     renderDoctor();
+    saveState();
   }
 
   function renderAlerts() {
@@ -766,13 +1041,49 @@
     });
   }
 
-  function renderDoctor() {
+  function activeDoctorPatient() {
+    if (selectedDoctorPatientId === SECOND_PATIENT.id) {
+      return SECOND_PATIENT;
+    }
+    return {
+      id: 'patient-1',
+      name: PATIENT.name,
+      personalBestPeakFlow: PATIENT.personalBestPeakFlow,
+      measurements: state.measurements
+    };
+  }
+
+  function renderDoctorPatients() {
     const sorted = sortedAsc(state.measurements);
+    const latest = sorted.length ? sorted[sorted.length - 1] : null;
+    const assessment = latest ? assessMeasurement(latest) : null;
+    const meta = assessment ? RISK_META[assessment.level] : null;
+    const summary = byId('doctor-patient-1-summary');
+    if (summary) {
+      summary.textContent = sorted.length + ' ' +
+        (sorted.length === 1 ? 'измерение' : 'измерения') + ' · ' +
+        (meta ? meta.label : 'Нет данных');
+    }
+    const risk = byId('doctor-patient-1-risk');
+    if (risk) {
+      risk.textContent = meta ? meta.label : 'Нет данных';
+      risk.className = 'pill' + (meta ? ' ' + meta.css : '');
+    }
+    document.querySelectorAll('#doctor-patients .patient-card').forEach(card => {
+      card.classList.toggle('active', card.dataset.patient === selectedDoctorPatientId);
+    });
+  }
+
+  function renderDoctor() {
+    const patient = activeDoctorPatient();
+    const sorted = sortedAsc(patient.measurements);
     const count = sorted.length;
     const dynamics = calculateDynamics(sorted);
     const avgSpo2 = count ? round1(sorted.reduce((sum, m) => sum + m.spo2, 0) / count) : 0;
     const latest = count ? sorted[count - 1] : null;
-    const assessment = latest ? assessMeasurement(latest) : null;
+    const assessment = latest
+      ? assessMeasurement(latest, patient.personalBestPeakFlow) : null;
+    byId('doctor-patient-name').textContent = patient.name;
     byId('doctor-patient-count').textContent = String(count);
     byId('doctor-avg-spo2').textContent = count ? avgSpo2 + '%' : '—';
     byId('doctor-patient-trend').textContent = TREND_LABELS[dynamics.trend];
@@ -788,13 +1099,17 @@
     byId('doctor-patient-spo2').textContent = latest ? latest.spo2 + '%' : '—';
     byId('doctor-patient-pef').textContent = latest
       ? latest.peakFlow + ' л/мин (' + assessment.pefPct + '%)' : '—';
+    renderDoctorPatients();
   }
 
-  function buildPlanObject() {
-    const sorted = sortedAsc(state.measurements);
+  function buildPlanObject(
+    measurements = state.measurements,
+    personalBest = PATIENT.personalBestPeakFlow
+  ) {
+    const sorted = sortedAsc(measurements);
     if (!sorted.length) return null;
     const latest = sorted[sorted.length - 1];
-    const assessment = assessMeasurement(latest);
+    const assessment = assessMeasurement(latest, personalBest);
     const dynamics = calculateDynamics(sorted);
     const level = assessment.level;
     let controlLevel, controlStatus;
@@ -906,7 +1221,8 @@
   }
 
   function buildDoctorPlan() {
-    const plan = buildPlanObject();
+    const patient = activeDoctorPatient();
+    const plan = buildPlanObject(patient.measurements, patient.personalBestPeakFlow);
     const output = byId('doctor-plan-output');
     if (!plan) {
       output.hidden = true;
@@ -955,6 +1271,7 @@
     renderChat();
     renderAlerts();
     renderDoctor();
+    saveState();
   }
 
   function showView(viewId) {
@@ -974,14 +1291,38 @@
     byId('doctor-view').hidden = !isDoctor;
     byId('patient-nav').hidden = isDoctor;
     byId('doctor-nav').hidden = !isDoctor;
-    byId('tab-patient').classList.toggle('active', !isDoctor);
-    byId('tab-doctor').classList.toggle('active', isDoctor);
     if (isDoctor) {
       renderDoctor();
       showView(currentDoctorView);
     } else {
       showView(currentPatientView);
     }
+  }
+
+  function showLogin() {
+    byId('login-screen').hidden = false;
+    byId('app-screen').hidden = true;
+    const error = byId('login-error');
+    error.hidden = true;
+    error.textContent = '';
+    byId('login-form').reset();
+  }
+
+  function enterApp(role) {
+    saveAuth(role);
+    byId('login-screen').hidden = true;
+    byId('app-screen').hidden = false;
+    const label = byId('role-label');
+    label.textContent = role === 'doctor' ? 'Врач' : 'Пациент';
+    label.className = 'role-label ' + (role === 'doctor' ? 'doctor' : 'patient');
+    currentPatientView = 'view-patient-diary';
+    currentDoctorView = 'view-doctor-patients';
+    setRole(role);
+  }
+
+  function logout() {
+    clearAuth();
+    showLogin();
   }
 
   document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
@@ -992,8 +1333,32 @@
       showView(view);
     });
   });
-  byId('tab-patient').addEventListener('click', () => setRole('patient'));
-  byId('tab-doctor').addEventListener('click', () => setRole('doctor'));
+
+  byId('login-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const email = byId('login-email').value.trim().toLowerCase();
+    const password = byId('login-password').value;
+    const error = byId('login-error');
+    if (!email || !password) {
+      error.hidden = false;
+      error.textContent = 'Введите email и пароль';
+      return;
+    }
+    let role = null;
+    if (email === DEMO_ACCOUNTS.patient.email && password === DEMO_ACCOUNTS.patient.password) {
+      role = 'patient';
+    } else if (email === DEMO_ACCOUNTS.doctor.email && password === DEMO_ACCOUNTS.doctor.password) {
+      role = 'doctor';
+    }
+    if (!role) {
+      error.hidden = false;
+      error.textContent = 'Неверный email или пароль';
+      return;
+    }
+    error.hidden = true;
+    enterApp(role);
+  });
+  byId('logout-button').addEventListener('click', logout);
 
   function parseInteger(id, label) {
     const raw = byId(id).value.trim();
@@ -1103,10 +1468,18 @@
     status.hidden = false;
     status.className = 'success';
     status.textContent = 'Отправлено';
+    saveState();
   });
 
   byId('build-plan').addEventListener('click', buildPlan);
   byId('doctor-plan-button').addEventListener('click', buildDoctorPlan);
+  document.querySelectorAll('#doctor-patients .patient-card').forEach(card => {
+    card.addEventListener('click', () => {
+      selectedDoctorPatientId = card.dataset.patient;
+      renderDoctor();
+      byId('doctor-plan-output').hidden = true;
+    });
+  });
 
   const appointmentMessage = byId('message');
   const appointmentRows = [];
@@ -1151,9 +1524,21 @@
     byId('appointment-form').reset();
   });
 
-  seedData();
+  const urlParams = new URLSearchParams(location.search);
+  if (urlParams.get('reset') === '1') {
+    clearState();
+    clearAuth();
+  }
+  if (!loadState()) {
+    seedData();
+  }
   renderAll();
-  setRole('patient');
+  const restoredRole = loadAuth();
+  if (restoredRole) {
+    enterApp(restoredRole);
+  } else {
+    showLogin();
+  }
 </script>
 </body>
 </html>
